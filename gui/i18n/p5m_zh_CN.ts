@@ -425,6 +425,26 @@
         <source>Every option, for tinkering: frame rate, codec and HDR, bitrate, window, renderer, audio, keyboard, profiles...</source>
         <translation>所有选项，供调校使用：帧率、编解码器和 HDR、码率、窗口、渲染器、音频、键盘、配置文件…</translation>
     </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>When P5M is hidden</source>
+        <translation>P5M 被遮挡时</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>What the picture does while another app or desktop covers P5M. Pause saves power and network. Keep playing is for sharing the window, such as in Discord, so viewers don&apos;t see it freeze when you switch apps.</source>
+        <translation>当其他应用或桌面遮住 P5M 时画面的处理方式。暂停可节省电量和网络流量。继续播放适合共享窗口（例如在 Discord 中），切换应用时观众不会看到画面卡住。</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Pause video</source>
+        <translation>暂停视频</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Keep playing</source>
+        <translation>继续播放</translation>
+    </message>
 </context>
 <context>
     <name>ConfirmDialog</name>

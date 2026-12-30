@@ -145,6 +145,17 @@ void QmlSettings::setTurnOffControllers(bool off)
     emit turnOffControllersChanged();
 }
 
+bool QmlSettings::videoWhenHidden() const
+{
+    return settings->GetVideoWhenHidden();
+}
+
+void QmlSettings::setVideoWhenHidden(bool keep)
+{
+    settings->SetVideoWhenHidden(keep);
+    emit videoWhenHiddenChanged();
+}
+
 bool QmlSettings::checkUpdates() const
 {
     return settings->GetCheckUpdates();
@@ -2049,6 +2060,7 @@ void QmlSettings::refreshAllKeys()
     emit macBluetoothHapticsChanged();
     emit checkUpdatesChanged();
     emit turnOffControllersChanged();
+    emit videoWhenHiddenChanged();
     emit hdrOutputChanged();
     emit rumbleHapticsIntensityChanged();
     emit buttonsByPositionChanged();

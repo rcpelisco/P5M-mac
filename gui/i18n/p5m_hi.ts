@@ -425,6 +425,26 @@
         <source>Every option, for tinkering: frame rate, codec and HDR, bitrate, window, renderer, audio, keyboard, profiles...</source>
         <translation>सभी विकल्प, प्रयोग के लिए: फ़्रेम रेट, कोडेक और HDR, बिटरेट, विंडो, रेंडरर, ऑडियो, कीबोर्ड, प्रोफ़ाइल...</translation>
     </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>When P5M is hidden</source>
+        <translation>जब P5M छिपा हो</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>What the picture does while another app or desktop covers P5M. Pause saves power and network. Keep playing is for sharing the window, such as in Discord, so viewers don&apos;t see it freeze when you switch apps.</source>
+        <translation>जब कोई दूसरा ऐप या डेस्कटॉप P5M को ढक ले, तब तस्वीर का क्या हो। रोकने से बिजली और नेटवर्क बचता है। चलाते रहना विंडो शेयर करने के लिए है, जैसे Discord में, ताकि ऐप बदलने पर देखने वालों को तस्वीर अटकी न दिखे।</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Pause video</source>
+        <translation>वीडियो रोकें</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Keep playing</source>
+        <translation>चलाते रहें</translation>
+    </message>
 </context>
 <context>
     <name>ConfirmDialog</name>

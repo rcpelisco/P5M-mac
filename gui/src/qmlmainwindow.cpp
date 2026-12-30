@@ -5282,7 +5282,7 @@ renderer_backend_ready:
             hidden_pause_poll->setInterval(250);
             connect(hidden_pause_poll, &QTimer::timeout, this, [this]() {
                 if (session)
-                    session->SetStreamWindowVisible(macWindowCanBeSeen(this));
+                    session->SetStreamWindowVisible(this->settings->GetVideoWhenHidden() || macWindowCanBeSeen(this));
             });
         }
         if (s)
@@ -7964,9 +7964,11 @@ bool QmlMainWindow::event(QEvent *event)
     case QEvent::Expose:
         // P5M: hidden, minimized or covered window = the console pauses the video.
         if (session)
-            session->SetStreamWindowVisible(isExposed());
+            session->SetStreamWindowVisible(settings->GetVideoWhenHidden() || isExposed());
         if (isExposed())
             updateSwapchain();
+        else if (session && render_backend == RenderBackend::Metal && settings->GetVideoWhenHidden())
+            break; // still drawing, for whoever is capturing the window
         else
             if (quick_render->thread() == QThread::currentThread())
                 destroySwapchain();

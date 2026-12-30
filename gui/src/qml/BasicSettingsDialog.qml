@@ -58,6 +58,12 @@ DialogView {
                   if (Chiaki.window.runtimeRendererBackend === 1 && Chiaki.settings.restartApplication())
                       Qt.quit();
               } },
+            { kind: "choice", label: qsTr("When P5M is hidden"),
+              hint: qsTr("What the picture does while another app or desktop covers P5M. Pause saves power and network. Keep playing is for sharing the window, such as in Discord, so viewers don't see it freeze when you switch apps."),
+              shown: () => Qt.platform.os === "osx" && Chiaki.window.runtimeRendererBackend === 2,
+              options: [qsTr("Pause video"), qsTr("Keep playing")],
+              get: () => Chiaki.settings.videoWhenHidden ? 1 : 0,
+              set: (i) => Chiaki.settings.videoWhenHidden = i === 1 },
             { kind: "choice", label: qsTr("HDR (experimental)"),
               hint: qsTr("Experimental, not tested yet. Uses the display's available extended brightness. Displays without extra headroom use SDR tone mapping. On also asks the PS5 for HDR (H265 HDR codec). Menus keep their look, so nothing switches between menu and game. Latency: while a scene uses the extra brightness, macOS composes the screen, adding 20 to 35 ms (measured on a MacBook Air). Leave it off for the lowest latency."),
               shown: () => Qt.platform.os === "osx" && Chiaki.settings.rendererBackend === 2,
