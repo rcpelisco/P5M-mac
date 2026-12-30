@@ -145,6 +145,17 @@ void QmlSettings::setTurnOffControllers(bool off)
     emit turnOffControllersChanged();
 }
 
+bool QmlSettings::copyPicture() const
+{
+    return settings->GetCopyPicture();
+}
+
+void QmlSettings::setCopyPicture(bool copy)
+{
+    settings->SetCopyPicture(copy);
+    emit copyPictureChanged();
+}
+
 bool QmlSettings::videoWhenHidden() const
 {
     return settings->GetVideoWhenHidden();
@@ -2083,6 +2094,7 @@ void QmlSettings::refreshAllKeys()
     emit macBluetoothHapticsFullDetailChanged();
     emit checkUpdatesChanged();
     emit turnOffControllersChanged();
+    emit copyPictureChanged();
     emit videoWhenHiddenChanged();
     emit matchDisplayRefreshChanged();
     emit hdrOutputChanged();

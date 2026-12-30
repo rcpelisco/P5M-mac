@@ -77,6 +77,16 @@
         <translation>सामान्य</translation>
     </message>
     <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Match display refresh rate</source>
+        <translation>डिस्प्ले की रिफ़्रेश दर मिलाएँ</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>While you play, sets a fixed-refresh display to a rate that fits the stream, such as 60 Hz instead of 75 Hz, so motion stays even. The display may go black for a moment. Your usual rate returns when the session ends. Changes apply to the next session.</source>
+        <translation>खेलते समय, स्थिर रिफ़्रेश दर वाले डिस्प्ले को स्ट्रीम से मेल खाने वाली दर पर रखता है, जैसे 75 Hz की जगह 60 Hz, ताकि गति एक समान रहे। डिस्प्ले एक पल के लिए काला हो सकता है। सत्र ख़त्म होने पर आपकी सामान्य दर लौट आती है। बदलाव अगले सत्र से लागू होते हैं।</translation>
+    </message>
+    <message>
         <location filename="../src/qml/BasicSettingsDialog.qml" line="44"/>
         <source>Latency mode</source>
         <translation>लेटेंसी मोड</translation>
@@ -276,6 +286,26 @@
         <translation>संगत सराउंड इनपुट, स्पैशियल ऑडियो और समर्थित हेडफ़ोन के लिए वैकल्पिक। मौजूदा मोनो और स्टीरियो स्ट्रीम हेड ट्रैकिंग के बिना सीधे चलती हैं। ट्रैकिंग उपलब्ध न होने पर सराउंड प्लेबैक स्थिर रहता है। बदलाव अगले सत्र से लागू होते हैं।</translation>
     </message>
     <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Bluetooth haptics detail</source>
+        <translation>ब्लूटूथ हैप्टिक्स की बारीकी</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Filtered: the controller removes the finest vibrations, for a softer feel. Full detail: keeps them, so textures feel crisper but can also feel rougher. Only for the raw track over Bluetooth. Changes apply to the next session.</source>
+        <translation>फ़िल्टर किया हुआ: कंट्रोलर सबसे बारीक कंपन हटा देता है, जिससे एहसास नरम रहता है। पूरी बारीकी: उन्हें बनाए रखता है, जिससे बनावट ज़्यादा साफ़ महसूस होती है, पर खुरदरी भी लग सकती है। केवल ब्लूटूथ पर रॉ ट्रैक के लिए। बदलाव अगले सत्र से लागू होते हैं।</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Filtered</source>
+        <translation>फ़िल्टर किया हुआ</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Full detail</source>
+        <translation>पूरी बारीकी</translation>
+    </message>
+    <message>
         <location filename="../src/qml/BasicSettingsDialog.qml" line="139"/>
         <source>Haptics over Bluetooth</source>
         <translation>Bluetooth पर हैप्टिक्स</translation>
@@ -427,36 +457,6 @@
     </message>
     <message>
         <location filename="../src/qml/BasicSettingsDialog.qml"/>
-        <source>Match display refresh rate</source>
-        <translation>डिस्प्ले की रिफ़्रेश दर मिलाएँ</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/BasicSettingsDialog.qml"/>
-        <source>While you play, sets a fixed-refresh display to a rate that fits the stream, such as 60 Hz instead of 75 Hz, so motion stays even. The display may go black for a moment. Your usual rate returns when the session ends. Changes apply to the next session.</source>
-        <translation>खेलते समय, स्थिर रिफ़्रेश दर वाले डिस्प्ले को स्ट्रीम से मेल खाने वाली दर पर रखता है, जैसे 75 Hz की जगह 60 Hz, ताकि गति एक समान रहे। डिस्प्ले एक पल के लिए काला हो सकता है। सत्र ख़त्म होने पर आपकी सामान्य दर लौट आती है। बदलाव अगले सत्र से लागू होते हैं।</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/BasicSettingsDialog.qml"/>
-        <source>Bluetooth haptics detail</source>
-        <translation>ब्लूटूथ हैप्टिक्स की बारीकी</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/BasicSettingsDialog.qml"/>
-        <source>Filtered: the controller removes the finest vibrations, for a softer feel. Full detail: keeps them, so textures feel crisper but can also feel rougher. Only for the raw track over Bluetooth. Changes apply to the next session.</source>
-        <translation>फ़िल्टर किया हुआ: कंट्रोलर सबसे बारीक कंपन हटा देता है, जिससे एहसास नरम रहता है। पूरी बारीकी: उन्हें बनाए रखता है, जिससे बनावट ज़्यादा साफ़ महसूस होती है, पर खुरदरी भी लग सकती है। केवल ब्लूटूथ पर रॉ ट्रैक के लिए। बदलाव अगले सत्र से लागू होते हैं।</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/BasicSettingsDialog.qml"/>
-        <source>Filtered</source>
-        <translation>फ़िल्टर किया हुआ</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/BasicSettingsDialog.qml"/>
-        <source>Full detail</source>
-        <translation>पूरी बारीकी</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/BasicSettingsDialog.qml"/>
         <source>When P5M is hidden</source>
         <translation>जब P5M छिपा हो</translation>
     </message>
@@ -474,6 +474,16 @@
         <location filename="../src/qml/BasicSettingsDialog.qml"/>
         <source>Keep playing</source>
         <translation>चलाते रहें</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Hold Create to copy the picture</source>
+        <translation>तस्वीर कॉपी करने के लिए Create दबाए रखें</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Holding the Create (share) button also puts the picture on the Mac&apos;s clipboard, ready to paste, at the stream&apos;s resolution. It replaces what was there. The PS5 still saves its own screenshot.</source>
+        <translation>Create (शेयर) बटन दबाए रखने पर तस्वीर स्ट्रीम के रिज़ॉल्यूशन में Mac के क्लिपबोर्ड पर भी आ जाती है, पेस्ट करने के लिए तैयार। वहाँ जो पहले था, वह बदल जाता है। PS5 अपना स्क्रीनशॉट अलग से सहेजता रहता है।</translation>
     </message>
 </context>
 <context>
@@ -5060,6 +5070,16 @@ To re-enable change Audio/Video to Audio and Video Enabled in the General tab of
     <message>
         <source>Game Mode is off, so controller vibration may lag. Keep P5M in full screen and in front.</source>
         <translation>गेम मोड बंद है, इसलिए कंट्रोलर का वाइब्रेशन देर से आ सकता है। P5M को फ़ुल स्क्रीन और सबसे आगे रखें।</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/StreamView.qml"/>
+        <source>Picture copied to the clipboard</source>
+        <translation>तस्वीर क्लिपबोर्ड पर कॉपी हो गई</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/StreamView.qml"/>
+        <source>The picture could not be copied</source>
+        <translation>तस्वीर कॉपी नहीं हो सकी</translation>
     </message>
 </context>
 <context>

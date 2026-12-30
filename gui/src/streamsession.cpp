@@ -35,6 +35,7 @@
 #define STEAMDECK_HAPTIC_INTERVAL_MS 10 // check every interval
 #define STEAMDECK_HAPTIC_CONNECT_DELAY_MS 1100
 #define NEW_DPAD_TOUCH_INTERVAL_MS 500
+#define CREATE_HOLD_MS 500
 #define DPAD_TOUCH_UPDATE_INTERVAL_MS 10
 #define STEAMDECK_HAPTIC_PACKETS_PER_ANALYSIS 4 // send packets every interval * packets per analysis
 #define RUMBLE_HAPTICS_PACKETS_PER_RUMBLE 3
@@ -619,6 +620,10 @@ StreamSession::StreamSession(const StreamSessionConnectInfo &connect_info, QObje
 	dpad_touch_timer = new QTimer(this);
 	connect(dpad_touch_timer, &QTimer::timeout, this, &StreamSession::DpadSendFeedbackState);
 	dpad_touch_timer->setInterval(DPAD_TOUCH_UPDATE_INTERVAL_MS);
+	create_hold_timer = new QTimer(this);
+	create_hold_timer->setSingleShot(true);
+	create_hold_timer->setInterval(CREATE_HOLD_MS);
+	connect(create_hold_timer, &QTimer::timeout, this, &StreamSession::CreateButtonHeld);
 	dpad_touch_stop_timer = new QTimer(this);
 	dpad_touch_stop_timer->setSingleShot(true);
 	connect(dpad_touch_stop_timer, &QTimer::timeout, this, [this]{
@@ -1617,6 +1622,13 @@ void StreamSession::SendFeedbackState()
 			chiaki_controller_state_set_idle(&keyboard_state);
 		}
 	}
+	// P5M: the button still goes to the PS5, which saves its own.
+	const bool create_down = state.buttons & CHIAKI_CONTROLLER_BUTTON_SHARE;
+	if(create_down && !create_was_down)
+		create_hold_timer->start();
+	else if(!create_down)
+		create_hold_timer->stop();
+	create_was_down = create_down;
 	if((dpad_touch_shortcut1 || dpad_touch_shortcut2 || dpad_touch_shortcut3 || dpad_touch_shortcut4) && (!dpad_touch_shortcut1 || (state.buttons & dpad_touch_shortcut1)) && (!dpad_touch_shortcut2 || (state.buttons & dpad_touch_shortcut2)) && (!dpad_touch_shortcut3 || (state.buttons & dpad_touch_shortcut3)) && (!dpad_touch_shortcut4 || (state.buttons & dpad_touch_shortcut4)))
 	{
 		if(!dpad_regular_touch_switched)

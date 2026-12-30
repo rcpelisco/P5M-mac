@@ -318,6 +318,40 @@ Item {
         }
     }
 
+    // P5M: holding Create put the picture on the clipboard.
+    Rectangle {
+        id: pictureNotice
+        property bool ok: true
+        visible: opacity
+        opacity: pictureNoticeTimer.running ? 1.0 : 0.0
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 40 }
+        width: pictureLabel.implicitWidth + 32
+        height: pictureLabel.implicitHeight + 20
+        radius: 10
+        color: "#b3000000"
+        z: 50
+
+        Behavior on opacity { NumberAnimation { duration: 200 } }
+
+        Label {
+            id: pictureLabel
+            anchors.centerIn: parent
+            text: pictureNotice.ok ? qsTr("Picture copied to the clipboard") : qsTr("The picture could not be copied")
+            color: pictureNotice.ok ? Theme.text : Theme.warning
+            font.pixelSize: Theme.bodySize
+        }
+
+        Timer { id: pictureNoticeTimer; interval: 2000 }
+
+        Connections {
+            target: Chiaki.window
+            function onPictureCopied(ok) {
+                pictureNotice.ok = ok;
+                pictureNoticeTimer.restart();
+            }
+        }
+    }
+
     // P5M: without Game Mode macOS serves the controller about half as often,
     // and the haptics arrive late.
     Rectangle {

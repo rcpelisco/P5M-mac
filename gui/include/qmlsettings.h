@@ -42,6 +42,7 @@ class QmlSettings : public QObject
     Q_PROPERTY(bool macBluetoothHapticsFullDetail READ macBluetoothHapticsFullDetail WRITE setMacBluetoothHapticsFullDetail NOTIFY macBluetoothHapticsFullDetailChanged)
     Q_PROPERTY(bool checkUpdates READ checkUpdates WRITE setCheckUpdates NOTIFY checkUpdatesChanged)
     Q_PROPERTY(bool turnOffControllers READ turnOffControllers WRITE setTurnOffControllers NOTIFY turnOffControllersChanged)
+    Q_PROPERTY(bool copyPicture READ copyPicture WRITE setCopyPicture NOTIFY copyPictureChanged)
     Q_PROPERTY(bool videoWhenHidden READ videoWhenHidden WRITE setVideoWhenHidden NOTIFY videoWhenHiddenChanged)
     Q_PROPERTY(bool matchDisplayRefresh READ matchDisplayRefresh WRITE setMatchDisplayRefresh NOTIFY matchDisplayRefreshChanged)
     Q_PROPERTY(bool hdrOutput READ hdrOutput WRITE setHdrOutput NOTIFY hdrOutputChanged)
@@ -284,6 +285,8 @@ public:
     bool checkUpdates() const;
     bool turnOffControllers() const;
     void setTurnOffControllers(bool off);
+    bool copyPicture() const;
+    void setCopyPicture(bool copy);
     bool videoWhenHidden() const;
     void setVideoWhenHidden(bool keep);
     bool matchDisplayRefresh() const;
@@ -690,6 +693,7 @@ signals:
     void macBluetoothHapticsFullDetailChanged();
     void checkUpdatesChanged();
     void turnOffControllersChanged();
+    void copyPictureChanged();
     void videoWhenHiddenChanged();
     void matchDisplayRefreshChanged();
     void hdrOutputChanged();

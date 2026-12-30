@@ -136,6 +136,13 @@ if(APPLE AND CHIAKI_ENABLE_GUI)
     target_compile_features(p5m-game-mode PRIVATE cxx_std_17)
     target_compile_options(p5m-game-mode PRIVATE -UNDEBUG)
     add_test(NAME mac-game-mode COMMAND p5m-game-mode)
+
+    add_executable(p5m-picture test_p5m_picture.mm ../gui/src/macPicture.mm)
+    target_include_directories(p5m-picture PRIVATE ../gui/include)
+    target_compile_features(p5m-picture PRIVATE cxx_std_17)
+    target_compile_options(p5m-picture PRIVATE -fobjc-arc -UNDEBUG)
+    target_link_libraries(p5m-picture "-framework AppKit" "-framework ImageIO" "-framework CoreGraphics")
+    add_test(NAME mac-picture COMMAND p5m-picture)
 endif()
 
 if(APPLE AND CHIAKI_ENABLE_GUI)

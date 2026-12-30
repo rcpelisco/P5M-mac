@@ -262,6 +262,8 @@ class StreamSession : public QObject
 		int8_t dpad_touch_id;
 		QPair<uint16_t, uint16_t> dpad_touch_value;
 		QTimer *dpad_touch_timer, *dpad_touch_stop_timer;
+		bool create_was_down = false;
+		QTimer *create_hold_timer = nullptr; // P5M: the Create (share) button is down
 		QTimer *p5m_hidden_pause_timer = nullptr; // P5M: pauses the video a moment after the window is gone
 		QElapsedTimer double_tap_timer;
 		RumbleHapticsIntensity rumble_haptics_intensity;
@@ -465,6 +467,7 @@ class StreamSession : public QObject
 		void BlockInput(bool block) { input_block = block ? 1 : 2; SendFeedbackState(); }
 
 	signals:
+		void CreateButtonHeld(); // P5M: held as long as the PS5 takes to save a screenshot
 		void FfmpegFrameAvailable();
 		void RumbleHapticPushed(uint16_t strength);
 #if CHIAKI_GUI_ENABLE_STEAMDECK_NATIVE

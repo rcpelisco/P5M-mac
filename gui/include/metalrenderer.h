@@ -6,6 +6,7 @@
 
 #include <functional>
 #include <memory>
+#include <vector>
 
 extern "C" {
 #include <libavutil/frame.h>
@@ -72,6 +73,10 @@ public:
 	bool setVideoFrame(AVFrame *frame);
 	void clearVideo();
 	bool hasVideoFrame() const;
+	// The picture on screen at the stream's own size, without the UI and in
+	// SDR: 8-bit BGRA, tightly packed. The callback comes on a background
+	// thread, and is not called when false is returned.
+	bool takePicture(std::function<void(std::vector<uint8_t> pixels, int width, int height)> done);
 
 	// Mailbox-style pacing: at most one present waits for the display. While
 	// one does, callers keep the newest picture (setVideoFrame) and render when

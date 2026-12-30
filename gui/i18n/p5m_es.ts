@@ -77,6 +77,16 @@
         <translation>General</translation>
     </message>
     <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Match display refresh rate</source>
+        <translation>Ajustar la frecuencia de la pantalla</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>While you play, sets a fixed-refresh display to a rate that fits the stream, such as 60 Hz instead of 75 Hz, so motion stays even. The display may go black for a moment. Your usual rate returns when the session ends. Changes apply to the next session.</source>
+        <translation>Mientras juegas, pone una pantalla de frecuencia fija en una frecuencia que encaja con la transmisión, como 60 Hz en lugar de 75 Hz, para que el movimiento sea uniforme. La pantalla puede quedar en negro un momento. Tu frecuencia habitual vuelve al terminar la sesión. Los cambios se aplican a la próxima sesión.</translation>
+    </message>
+    <message>
         <location filename="../src/qml/BasicSettingsDialog.qml" line="44"/>
         <source>Latency mode</source>
         <translation>Modo de latencia</translation>
@@ -276,6 +286,26 @@
         <translation>Opcional para entrada envolvente compatible, audio espacial y audífonos compatibles. Las transmisiones mono y estéreo actuales se reproducen directamente sin seguimiento de cabeza. Si el seguimiento no está disponible, la reproducción envolvente se mantiene fija. Los cambios se aplican en la próxima sesión.</translation>
     </message>
     <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Bluetooth haptics detail</source>
+        <translation>Detalle de los hápticos por Bluetooth</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Filtered: the controller removes the finest vibrations, for a softer feel. Full detail: keeps them, so textures feel crisper but can also feel rougher. Only for the raw track over Bluetooth. Changes apply to the next session.</source>
+        <translation>Filtrado: el control elimina las vibraciones más finas, para una sensación más suave. Detalle completo: las conserva, así las texturas se sienten más definidas, pero también pueden sentirse más ásperas. Solo para la pista cruda por Bluetooth. Los cambios se aplican a la próxima sesión.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Filtered</source>
+        <translation>Filtrado</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Full detail</source>
+        <translation>Detalle completo</translation>
+    </message>
+    <message>
         <location filename="../src/qml/BasicSettingsDialog.qml" line="139"/>
         <source>Haptics over Bluetooth</source>
         <translation>Hápticos por Bluetooth</translation>
@@ -427,36 +457,6 @@
     </message>
     <message>
         <location filename="../src/qml/BasicSettingsDialog.qml"/>
-        <source>Match display refresh rate</source>
-        <translation>Ajustar la frecuencia de la pantalla</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/BasicSettingsDialog.qml"/>
-        <source>While you play, sets a fixed-refresh display to a rate that fits the stream, such as 60 Hz instead of 75 Hz, so motion stays even. The display may go black for a moment. Your usual rate returns when the session ends. Changes apply to the next session.</source>
-        <translation>Mientras juegas, pone una pantalla de frecuencia fija en una frecuencia que encaja con la transmisión, como 60 Hz en lugar de 75 Hz, para que el movimiento sea uniforme. La pantalla puede quedar en negro un momento. Tu frecuencia habitual vuelve al terminar la sesión. Los cambios se aplican a la próxima sesión.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/BasicSettingsDialog.qml"/>
-        <source>Bluetooth haptics detail</source>
-        <translation>Detalle de los hápticos por Bluetooth</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/BasicSettingsDialog.qml"/>
-        <source>Filtered: the controller removes the finest vibrations, for a softer feel. Full detail: keeps them, so textures feel crisper but can also feel rougher. Only for the raw track over Bluetooth. Changes apply to the next session.</source>
-        <translation>Filtrado: el control elimina las vibraciones más finas, para una sensación más suave. Detalle completo: las conserva, así las texturas se sienten más definidas, pero también pueden sentirse más ásperas. Solo para la pista cruda por Bluetooth. Los cambios se aplican a la próxima sesión.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/BasicSettingsDialog.qml"/>
-        <source>Filtered</source>
-        <translation>Filtrado</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/BasicSettingsDialog.qml"/>
-        <source>Full detail</source>
-        <translation>Detalle completo</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/BasicSettingsDialog.qml"/>
         <source>When P5M is hidden</source>
         <translation>Cuando P5M está oculto</translation>
     </message>
@@ -474,6 +474,16 @@
         <location filename="../src/qml/BasicSettingsDialog.qml"/>
         <source>Keep playing</source>
         <translation>Seguir</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Hold Create to copy the picture</source>
+        <translation>Mantener Crear para copiar la imagen</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Holding the Create (share) button also puts the picture on the Mac&apos;s clipboard, ready to paste, at the stream&apos;s resolution. It replaces what was there. The PS5 still saves its own screenshot.</source>
+        <translation>Al mantener pulsado el botón Crear (compartir), la imagen también se copia al portapapeles del Mac, lista para pegar, con la resolución de la transmisión. Reemplaza lo que hubiera. La PS5 sigue guardando su propia captura.</translation>
     </message>
 </context>
 <context>
@@ -5060,6 +5070,16 @@ Para volver a activarlo, cambia Audio/Video a Audio y video activados en la pest
     <message>
         <source>Game Mode is off, so controller vibration may lag. Keep P5M in full screen and in front.</source>
         <translation>El Modo Juego está desactivado y la vibración del mando puede llegar tarde. Mantén P5M en pantalla completa y en primer plano.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/StreamView.qml"/>
+        <source>Picture copied to the clipboard</source>
+        <translation>Imagen copiada al portapapeles</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/StreamView.qml"/>
+        <source>The picture could not be copied</source>
+        <translation>No se pudo copiar la imagen</translation>
     </message>
 </context>
 <context>

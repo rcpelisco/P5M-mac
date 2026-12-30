@@ -90,6 +90,8 @@ if(APPLE)
 		src/macControllerPower.mm
 		include/macStreamActivity.h
 		src/macStreamActivity.mm
+		include/macPicture.h
+		src/macPicture.mm
 		include/macGameMode.h
 		src/macGameMode.cpp
 		include/macDisplayMode.h
@@ -101,7 +103,7 @@ if(APPLE)
 		src/macDualSenseCoreHaptics.mm
 		src/macAudioOutput.mm
 	)
-	set_source_files_properties(src/metalrenderer.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+	set_source_files_properties(src/metalrenderer.mm src/macPicture.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
 	set_source_files_properties(src/macDualSenseBluetooth.mm src/macDualSenseCoreHaptics.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
 elseif(WIN32)
 	list(APPEND SOURCE_FILES

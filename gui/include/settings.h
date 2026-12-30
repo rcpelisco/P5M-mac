@@ -351,6 +351,9 @@ class Settings : public QObject
 		// that is a multiple of the stream's (75 Hz -> 60 Hz)
 		bool GetMatchDisplayRefresh() const		{ return settings.value("settings/match_display_refresh", true).toBool(); }
 		void SetMatchDisplayRefresh(bool match)	{ settings.setValue("settings/match_display_refresh", match); }
+		// P5M: holding Create (share) also puts the picture on the clipboard
+		bool GetCopyPicture() const				{ return settings.value("settings/copy_picture", true).toBool(); }
+		void SetCopyPicture(bool copy)			{ settings.setValue("settings/copy_picture", copy); }
 		// P5M: keep the picture coming while the window cannot be seen, for
 		// whoever shares it (Discord); otherwise the console pauses it
 		bool GetVideoWhenHidden() const			{ return settings.value("settings/video_when_hidden", false).toBool(); }

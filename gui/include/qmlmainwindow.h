@@ -198,6 +198,7 @@ signals:
     void hasVideoChanged();
     void droppedFramesChanged();
     void gameModeNoticeChanged();
+    void pictureCopied(bool ok);
     void liveStatsTextChanged();
     void keepVideoChanged();
     void videoModeChanged();
@@ -256,6 +257,7 @@ private:
     // P5M: puts the screen on a rate that fits the stream, or back.
     void matchDisplayToStream();
     void updateGameModeNotice();
+    void copyPicture();
 #endif
     void createSwapchain();
     void destroySwapchain();
