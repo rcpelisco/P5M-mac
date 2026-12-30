@@ -45,7 +45,8 @@ class MacDualSenseBluetooth : public MacBluetoothHaptics
 {
 	public:
 		// The first DualSense connected over Bluetooth, or null if there is none.
-		static std::unique_ptr<MacDualSenseBluetooth> Open(ChiakiLog *log);
+		// `full_detail` turns the controller's own low-pass filter off.
+		static std::unique_ptr<MacDualSenseBluetooth> Open(ChiakiLog *log, bool full_detail = false);
 		~MacDualSenseBluetooth() override;
 
 		void Push(const uint8_t *pcm16, size_t frames, float gain) override;

@@ -94,6 +94,7 @@ if(APPLE)
 		include/macRefreshMatch.h
 		src/macDisplayMode.mm
 		include/macDualSenseBluetooth.h
+		include/macHapticsFlow.h
 		src/macDualSenseBluetooth.mm
 		src/macDualSenseCoreHaptics.mm
 		src/macAudioOutput.mm

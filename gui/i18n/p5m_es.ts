@@ -435,6 +435,26 @@
         <source>While you play, sets a fixed-refresh display to a rate that fits the stream, such as 60 Hz instead of 75 Hz, so motion stays even. The display may go black for a moment. Your usual rate returns when the session ends. Changes apply to the next session.</source>
         <translation>Mientras juegas, pone una pantalla de frecuencia fija en una frecuencia que encaja con la transmisión, como 60 Hz en lugar de 75 Hz, para que el movimiento sea uniforme. La pantalla puede quedar en negro un momento. Tu frecuencia habitual vuelve al terminar la sesión. Los cambios se aplican a la próxima sesión.</translation>
     </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Bluetooth haptics detail</source>
+        <translation>Detalle de los hápticos por Bluetooth</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Filtered: the controller removes the finest vibrations, for a softer feel. Full detail: keeps them, so textures feel crisper but can also feel rougher. Only for the raw track over Bluetooth. Changes apply to the next session.</source>
+        <translation>Filtrado: el control elimina las vibraciones más finas, para una sensación más suave. Detalle completo: las conserva, así las texturas se sienten más definidas, pero también pueden sentirse más ásperas. Solo para la pista cruda por Bluetooth. Los cambios se aplican a la próxima sesión.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Filtered</source>
+        <translation>Filtrado</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Full detail</source>
+        <translation>Detalle completo</translation>
+    </message>
 </context>
 <context>
     <name>ConfirmDialog</name>

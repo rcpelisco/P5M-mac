@@ -2,6 +2,7 @@
 
 #include "macDualSenseBluetooth.h"
 #include "macHidAsyncReports.h"
+#include "macHapticsFlow.h"
 
 #include <chiaki/time.h>
 
@@ -53,7 +54,6 @@ constexpr uint64_t BLOCK_NS = 10'672'000;
 constexpr size_t QUEUE_BYTES = 1024;
 constexpr size_t READ_BYTES = 256;
 constexpr size_t FILL_BEFORE = 64;          // one report before starting a burst
-constexpr size_t QUEUE_CEILING = 320;       // ~53 ms: only a big burst reaches it
 constexpr double QUEUE_HIGH = 160.0;        // above this, squeeze the track
 constexpr double RATIO_MIN = 0.85, RATIO_MAX = 1.15;
 constexpr int FRAMES_PER_REPORT = 32;
@@ -70,6 +70,7 @@ constexpr size_t RING_MAX_LAG = 384;
 constexpr float REFERENCE = 32768.0f;
 
 constexpr uint64_t POWER_EVERY_NS = 2'000'000'000;
+constexpr uint64_t LOOK_AGAIN_NS = 500'000'000; // for a controller that went away
 constexpr uint64_t DIARY_EVERY_NS = 10'000'000'000;
 
 uint32_t crcTable[256];
@@ -187,6 +188,25 @@ struct MacDualSenseBluetooth::Impl
 	bool lowpass = true;
 	size_t report_size = REPORT_SIZE_32;
 	int blocks_per_report = 1;
+	bool lost = false; // sender thread: the controller went away
+
+	// On the sender's run loop, as soon as the link drops.
+	static void removedCallback(void *context, IOReturn, void *)
+	{
+		static_cast<Impl *>(context)->lost = true;
+	}
+
+	void watch()
+	{
+		IOHIDDeviceRegisterRemovalCallback(device, removedCallback, this);
+		IOHIDDeviceScheduleWithRunLoop(device, CFRunLoopGetCurrent(), kCFRunLoopDefaultMode);
+	}
+
+	void unwatch()
+	{
+		IOHIDDeviceRegisterRemovalCallback(device, nullptr, nullptr);
+		IOHIDDeviceUnscheduleFromRunLoop(device, CFRunLoopGetCurrent(), kCFRunLoopDefaultMode);
+	}
 
 	~Impl()
 	{
@@ -335,20 +355,22 @@ struct MacDualSenseBluetooth::Impl
 	}
 
 	// P5M: the controller dropped and came back (a new IOHIDDevice): every
-	// send fails on the old one. Reopen it, with nothing in flight.
+	// send fails on the old one. Reopen it, with nothing in flight. Until it
+	// is back this leaves no device, and `lost` keeps the loop looking.
 	bool reopen()
 	{
 		if(device)
 		{
-			IOHIDDeviceUnscheduleFromRunLoop(device, CFRunLoopGetCurrent(), kCFRunLoopDefaultMode);
+			unwatch();
 			IOHIDDeviceClose(device, kIOHIDOptionsTypeNone);
 			CFRelease(device);
 			device = nullptr;
 		}
 		device = findBluetoothDualSense(manager, log);
+		lost = !device;
 		if(!device)
 			return false;
-		IOHIDDeviceScheduleWithRunLoop(device, CFRunLoopGetCurrent(), kCFRunLoopDefaultMode);
+		watch();
 		reports->failed_in_row = 0;
 		sequence = 0;
 		const bool power = fullPower();
@@ -359,7 +381,7 @@ struct MacDualSenseBluetooth::Impl
 	void loop();
 };
 
-std::unique_ptr<MacDualSenseBluetooth> MacDualSenseBluetooth::Open(ChiakiLog *log)
+std::unique_ptr<MacDualSenseBluetooth> MacDualSenseBluetooth::Open(ChiakiLog *log, bool full_detail)
 {
 	initCrc();
 	auto impl = std::make_unique<Impl>();
@@ -371,17 +393,21 @@ std::unique_ptr<MacDualSenseBluetooth> MacDualSenseBluetooth::Open(ChiakiLog *lo
 	if(!dev)
 		return nullptr;
 	impl->device = dev;
+	impl->lowpass = !full_detail;
 	if(const char *env = getenv("P5M_BT_HAPTICS_LOWPASS"); env && strcmp(env, "0") == 0)
 		impl->lowpass = false;
+	// To compare delay against holes: fewer reports on the way at once.
+	if(const char *env = getenv("P5M_BT_HAPTICS_DEPTH"); env && env[0] >= '1' && env[0] <= '0' + MAX_IN_FLIGHT && !env[1])
+		impl->reports->limit = size_t(env[0] - '0');
 	if(const char *env = getenv("P5M_BT_HAPTICS_REPORT"); env && strcmp(env, "39") == 0)
 	{
 		impl->report39 = true;
 		impl->report_size = REPORT_SIZE_39;
 		impl->blocks_per_report = 2;
 	}
-	CHIAKI_LOGI(log, "[haptics-bt] DualSense%s over Bluetooth: raw haptics through report %s, controller low-pass %s",
+	CHIAKI_LOGI(log, "[haptics-bt] DualSense%s over Bluetooth: raw haptics through report %s, controller low-pass %s, up to %zu in flight",
 		intProperty(dev, CFSTR(kIOHIDProductIDKey)) == 0x0DF2 ? " Edge" : "",
-		impl->report39 ? "0x39 (two blocks per report)" : "0x32", impl->lowpass ? "on" : "off");
+		impl->report39 ? "0x39 (two blocks per report)" : "0x32", impl->lowpass ? "on" : "off", impl->reports->limit);
 
 	Impl *d = impl.get();
 	d->running = true;
@@ -455,8 +481,9 @@ void MacDualSenseBluetooth::Impl::loop()
 
 	const bool power = fullPower();
 	CHIAKI_LOGI(log, "[haptics-bt] full motor power %s", power ? "accepted" : "refused");
-	IOHIDDeviceScheduleWithRunLoop(device, CFRunLoopGetCurrent(), kCFRunLoopDefaultMode);
-	unsigned busy = 0, recovered = 0;
+	watch();
+	unsigned busy = 0, recovered = 0, skipped_silent = 0;
+	p5m::haptics::LinkFlow flow;
 
 	uint64_t next = nowNs();
 	uint64_t last_power = next, last_diary = next, last_reopen = 0;
@@ -467,7 +494,8 @@ void MacDualSenseBluetooth::Impl::loop()
 		// A callback often lands just after the tick. Reuse that slot as
 		// soon as possible rather than throwing away a whole 10.67 ms.
 		// Keep the 0x39 double-block experiment on its original cadence.
-		if(reports->inFlight() >= MAX_IN_FLIGHT)
+		flow.tick(reports->inFlight() >= reports->limit);
+		if(reports->inFlight() >= reports->limit)
 		{
 			busy++;
 			if(BLOCKS_PER_REPORT != 1 || !reports->waitForSlot(next, [] { return nowNs(); },
@@ -502,11 +530,11 @@ void MacDualSenseBluetooth::Impl::loop()
 				memcpy(queue + queued, incoming, got);
 				queued += got;
 				// Drop the oldest, not the newest: what matters is now.
-				if(queued > QUEUE_CEILING)
+				if(const size_t ceiling = flow.ceiling(); queued > ceiling)
 				{
-					const size_t over = queued - QUEUE_CEILING;
-					memmove(queue, queue + over, QUEUE_CEILING);
-					queued = QUEUE_CEILING;
+					const size_t over = queued - ceiling;
+					memmove(queue, queue + over, ceiling);
+					queued = ceiling;
 					dropped += over;
 					late++;
 				}
@@ -611,7 +639,9 @@ void MacDualSenseBluetooth::Impl::loop()
 			signal_any |= signal;
 		}
 
-		if(send_any)
+		if(send_any && !signal_any && flow.skipSilence(silent_loops, reports->inFlight()))
+			skipped_silent++;
+		else if(send_any)
 		{
 			build(report, samples);
 			const uint64_t t0 = nowNs();
@@ -628,7 +658,19 @@ after_send:
 
 		const uint64_t now = nowNs();
 		constexpr unsigned FAILED_BEFORE_REOPEN = 20;
-		if(reports->failed_in_row >= FAILED_BEFORE_REOPEN && reports->inFlight() == 0 && now - last_reopen >= POWER_EVERY_NS)
+		if(lost)
+		{
+			// Look for it right away instead of at the next vibration, whose
+			// start would be lost finding out.
+			if(reports->inFlight() == 0 && now - last_reopen >= LOOK_AGAIN_NS)
+			{
+				last_reopen = now;
+				if(device)
+					CHIAKI_LOGI(log, "[haptics-bt] controller disconnected; waiting for it");
+				reopen();
+			}
+		}
+		else if(reports->failed_in_row >= FAILED_BEFORE_REOPEN && reports->inFlight() == 0 && now - last_reopen >= POWER_EVERY_NS)
 		{
 			last_reopen = now;
 			if(!reopen())
@@ -648,12 +690,12 @@ after_send:
 			last_diary = now;
 			CHIAKI_LOGI(log, "[haptics-bt] 10s: sent %u (%u silent), gaps %u, late %u, refused %u, parked %u, "
 				"queue avg %zu peak %zu B, dropped %zu B, ring skipped %u full %u, resampled %u, "
-				"missed deadlines %u, busy %u, submit avg %.2f peak %.2f ms, delivered avg %.1f peak %.1f ms, failed %u, slots recovered %u",
+				"missed deadlines %u, busy %u, submit avg %.2f peak %.2f ms, delivered avg %.1f peak %.1f ms, failed %u, slots recovered %u, silence skipped %u",
 				sent, sent_silent, gaps, late, refused, parks, loops ? queue_sum / loops : 0, queue_peak, dropped,
 				ring_skipped.exchange(0), ring_full.exchange(0), resampled, missed,
 				busy, sent ? send_sum_ns / 1e6 / sent : 0.0, send_peak_ns / 1e6,
-				reports->done ? reports->sum_ns / 1e6 / reports->done : 0.0, reports->peak_ns / 1e6, reports->failed, recovered);
-			recovered = busy = reports->done = reports->failed = 0;
+				reports->done ? reports->sum_ns / 1e6 / reports->done : 0.0, reports->peak_ns / 1e6, reports->failed, recovered, skipped_silent);
+			skipped_silent = recovered = busy = reports->done = reports->failed = 0;
 			reports->sum_ns = reports->peak_ns = 0;
 			sent = sent_silent = gaps = late = refused = parks = missed = resampled = 0;
 			queue_peak = queued;
@@ -680,13 +722,14 @@ after_send:
 	const uint64_t stop_started = nowNs();
 	const uint64_t silence_deadline = stop_started + 200'000'000;
 	const uint64_t give_up = stop_started + 1'200'000'000;
-	while(reports->inFlight() >= MAX_IN_FLIGHT && nowNs() < silence_deadline)
+	while(reports->inFlight() >= reports->limit && nowNs() < silence_deadline)
 		waitUntil(nowNs() + 5'000'000);
 	sendAsync(report);
 	// Drene enquanto a run loop ainda consegue entregar conclusões.
 	while(reports->inFlight() > 0 && nowNs() < give_up)
 		waitUntil(nowNs() + 5'000'000);
-	IOHIDDeviceUnscheduleFromRunLoop(device, CFRunLoopGetCurrent(), kCFRunLoopDefaultMode);
+	if(device)
+		unwatch();
 	if(AsyncReports::retainIfPending(reports))
 		CHIAKI_LOGW(log, "[haptics-bt] shutdown: callback deadline exceeded; retaining report buffers for safety");
 }

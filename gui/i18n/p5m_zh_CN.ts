@@ -435,6 +435,26 @@
         <source>While you play, sets a fixed-refresh display to a rate that fits the stream, such as 60 Hz instead of 75 Hz, so motion stays even. The display may go black for a moment. Your usual rate returns when the session ends. Changes apply to the next session.</source>
         <translation>游玩时，将固定刷新率的显示器切换到与串流匹配的刷新率（例如用 60 Hz 代替 75 Hz），使画面运动更均匀。显示器可能会短暂黑屏。会话结束后恢复原来的刷新率。更改将在下次会话生效。</translation>
     </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Bluetooth haptics detail</source>
+        <translation>蓝牙触觉细节</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Filtered: the controller removes the finest vibrations, for a softer feel. Full detail: keeps them, so textures feel crisper but can also feel rougher. Only for the raw track over Bluetooth. Changes apply to the next session.</source>
+        <translation>过滤：手柄会滤除最细微的振动，手感更柔和。完整细节：保留这些振动，质感更鲜明，但也可能更粗糙。仅适用于通过蓝牙传输的原始音轨。更改将在下次会话生效。</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Filtered</source>
+        <translation>过滤</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Full detail</source>
+        <translation>完整细节</translation>
+    </message>
 </context>
 <context>
     <name>ConfirmDialog</name>
