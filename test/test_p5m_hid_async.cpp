@@ -3,11 +3,33 @@
 #include <cmath>
 #include <macHidAsyncReports.h>
 #include <macHapticsFlow.h>
+#include <macRunLoopWait.h>
 #include <cstdio>
 
 #define CHECK(condition) do { if(!(condition)) { std::fprintf(stderr, "HID async assertion failed on line %d\n", __LINE__); return 1; } } while(0)
 int main()
 {
+    {
+        // No controller: nothing on the run loop. The wait must sleep to the
+        // deadline, not spin (it burned 12 minutes of CPU in a real session).
+        const auto wall = [] { return clock_gettime_nsec_np(CLOCK_UPTIME_RAW); };
+        const uint64_t begin = wall(), cpu = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID);
+        for(int i = 0; i < 20; i++)
+            p5m::runLoopWaitUntil(wall() + 10'000'000, wall);
+        CHECK(wall() - begin >= 200'000'000);
+        CHECK(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - cpu < 50'000'000);
+        // Something scheduled: served on time, and the wait goes on.
+        int served = 0;
+        CFRunLoopTimerContext context = { 0, &served, nullptr, nullptr, nullptr };
+        CFRunLoopTimerRef timer = CFRunLoopTimerCreate(nullptr, CFAbsoluteTimeGetCurrent() + 0.005, 0.005, 0, 0,
+            [](CFRunLoopTimerRef, void *info) { ++*static_cast<int *>(info); }, &context);
+        CFRunLoopAddTimer(CFRunLoopGetCurrent(), timer, kCFRunLoopDefaultMode);
+        const uint64_t from = wall();
+        p5m::runLoopWaitUntil(from + 50'000'000, wall);
+        CHECK(wall() - from >= 50'000'000 && served >= 3);
+        CFRunLoopTimerInvalidate(timer);
+        CFRelease(timer);
+    }
     {
         MacHidAsyncReports<1, 142> link;
         auto *first = link.acquire(0);

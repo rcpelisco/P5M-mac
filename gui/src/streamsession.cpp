@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-AGPL-3.0-only-OpenSSL
 
 #include <streamsession.h>
-#include "macAudioReserve.h"
 #include <cmath>
 #include <settings.h>
 #include <controllermanager.h>
@@ -550,7 +549,7 @@ StreamSession::StreamSession(const StreamSessionConnectInfo &connect_info, QObje
 			learn_used_kbps = chiaki_connect_info.video_profile.bitrate;
 			const double queue = learn.value(learn_key + QStringLiteral("/audio_queue_ms"), 0).toDouble();
 			if(queue > 0)
-				audio_target_ms = queue;
+				audio_target_ms = std::min(queue, p5m::audio::Reserve::CALM_CEILING); // a rough patch is not the network
 		}
 	}
 #endif
@@ -823,7 +822,7 @@ void StreamSession::LearnFromSession()
 	learn_saved = true;
 	const double minutes = learn_timer.elapsed() / 60000.0;
 	QSettings learn;
-	learn.setValue(learn_key + QStringLiteral("/audio_queue_ms"), audio_target_ms.load());
+	learn.setValue(learn_key + QStringLiteral("/audio_queue_ms"), std::min(audio_target_ms.load(), p5m::audio::Reserve::CALM_CEILING));
 	if(minutes < 1.0 || !learn_bitrate)
 		return; // too short to judge the bitrate, or automatic bitrate off
 	const unsigned top_kbps = learn_ceiling_kbps ? std::min(learn_ceiling_kbps, LEARN_MAX_KBPS) : LEARN_MAX_KBPS;
@@ -2419,7 +2418,7 @@ void StreamSession::PushAudioFrame(int16_t *og_buf, size_t samples_count)
 			audio_window_stalls = 0;
 			audio_window_max_gap_ms = 0;
 			audio_last_frame_us = 0;
-			audio_clean_windows = 0;
+			audio_reserve = {};
 			audio_pcm_peak = 0;
 			audio_full_scale_samples = audio_measured_samples = 0;
 		}
@@ -2469,13 +2468,17 @@ void StreamSession::PushAudioFrame(int16_t *og_buf, size_t samples_count)
 			// A network stall far longer than the queue (Wi-Fi: 100+ ms) empties
 			// any queue worth having; 5 ms more would only add latency for good.
 			// Grow only for gaps a slightly longer queue would have covered.
-			const bool stall = arrival_gap_ms > audio_target_ms.load() + 30.0;
+			if(native_audio)
+				audio_reserve.dropout(now);
+			const bool stall = native_audio
+				? !audio_reserve.covers(audio_target_ms.load(), arrival_gap_ms, now)
+				: arrival_gap_ms > audio_target_ms.load() + 30.0;
 			if(stall)
 				audio_window_stalls++;
 			else if(now - audio_last_raise_us > 1000000)
 			{
 				audio_target_ms = native_audio
-					? p5m::audio::afterUnderrun(audio_target_ms.load(), arrival_gap_ms)
+					? audio_reserve.raised(audio_target_ms.load(), arrival_gap_ms, now)
 					: std::min(80.0, audio_target_ms.load() + 5.0);
 				audio_last_raise_us = now;
 			}
@@ -2512,8 +2515,8 @@ void StreamSession::PushAudioFrame(int16_t *og_buf, size_t samples_count)
 				// the queue: neither reset nor count it.
 				const bool only_stalls = audio_window_dry > 0 && window_stalls == audio_window_dry;
 				if(!only_stalls)
-					audio_target_ms = p5m::audio::afterWindow(audio_target_ms.load(), block_ms,
-						window_gap_ms, spare, audio_clean_windows);
+					audio_target_ms = audio_reserve.afterWindow(audio_target_ms.load(), block_ms,
+						window_gap_ms, spare, now);
 			}
 			else if(spare)
 				audio_target_ms = std::max(block_ms, audio_target_ms.load() - std::max(2.5, (audio_queued_min_us / 1000.0 - 8.0) / 2));

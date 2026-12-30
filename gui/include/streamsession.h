@@ -49,6 +49,7 @@
 #include "macDualSenseBluetooth.h"
 #include "macAudioOutput.h"
 #endif
+#include "macAudioReserve.h"
 #if CHIAKI_GUI_ENABLE_SPEEX
 #include <QQueue>
 #include <speex/speex_echo.h>
@@ -367,7 +368,7 @@ class StreamSession : public QObject
 		uint64_t audio_last_frame_us = 0;
 		unsigned audio_window_frames = 0;
 		unsigned audio_window_dry = 0;
-		unsigned audio_clean_windows = 0;
+		p5m::audio::Reserve audio_reserve;
 		unsigned audio_pcm_peak = 0;
 		uint64_t audio_full_scale_samples = 0, audio_measured_samples = 0;
 		QString learn_key;

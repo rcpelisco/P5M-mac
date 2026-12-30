@@ -24,6 +24,7 @@ private:
     IONotificationPortRef  notifyPortRef = {};
     io_object_t            notifierObject = {};
     io_connect_t           root_port = {};
+    IOPMAssertionID        activity_id = kIOPMNullAssertionID;
     QmlBackend             *backend = {};
 };
 

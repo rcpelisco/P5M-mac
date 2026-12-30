@@ -3,6 +3,7 @@
 #include "macDualSenseBluetooth.h"
 #include "macHidAsyncReports.h"
 #include "macHapticsFlow.h"
+#include "macRunLoopWait.h"
 
 #include <chiaki/time.h>
 
@@ -339,13 +340,7 @@ struct MacDualSenseBluetooth::Impl
 	// Sleeps until the deadline while serving the send callbacks.
 	void waitUntil(uint64_t deadline)
 	{
-		for(;;)
-		{
-			const uint64_t now = nowNs();
-			if(now >= deadline)
-				return;
-			CFRunLoopRunInMode(kCFRunLoopDefaultMode, double(deadline - now) / 1e9, true);
-		}
+		p5m::runLoopWaitUntil(deadline, nowNs);
 	}
 
 	size_t readRing(uint8_t *out, size_t max)

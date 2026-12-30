@@ -7,16 +7,52 @@
 
 int main() {
     {
-        unsigned clean=0;
+        using p5m::audio::Reserve;
+        constexpr uint64_t s=1'000'000;
+        uint64_t now=1000*s;
+        const auto window=[&](Reserve &r,double goal,double gap,bool spare=true) {
+            now+=10*s; return r.afterWindow(goal,8,gap,spare,now);
+        };
+        Reserve calm;
         double goal=47.5;
-        for(int i=0;i<18;++i)
-            goal=p5m::audio::afterWindow(goal,8,37,true,clean);
-        assert(goal==40);
-        assert(p5m::audio::afterWindow(goal,8,20,true,clean)==40);
-        assert(p5m::audio::afterWindow(goal,8,20,false,clean)==40 && clean==0);
-        assert(p5m::audio::afterUnderrun(30,50.4)==55);
-        assert(p5m::audio::afterUnderrun(30,110)==30);
-        assert(p5m::audio::afterUnderrun(79,82)==80);
+        for(int i=0;i<18;++i) goal=window(calm,goal,37);
+        assert(goal==40); // never below the packet spacing
+        // Three clean windows in a row: a bad one starts the count again.
+        assert(window(calm,goal,20)==40);
+        assert(window(calm,goal,20)==40);
+        assert(window(calm,goal,20,false)==40);
+        assert(window(calm,goal,20)==40);
+        assert(window(calm,goal,20)==40);
+        assert(window(calm,goal,20)==37.5);
+
+        // One hiccup: as far as the gap needs, never past the calm ceiling.
+        assert(calm.raised(30,50.4,now)==55);
+        assert(calm.raised(30,110,now)==30);
+        assert(calm.raised(79,82,now)==80);
+        // The same stall emptying the queue again is not a second hiccup.
+        Reserve rough;
+        rough.dropout(now); rough.dropout(now+2*s);
+        assert(rough.raised(80,95,now+2*s)==80);
+        // A second one soon after: the ceiling opens, but not for an outage.
+        now+=60*s; rough.dropout(now);
+        assert(rough.raised(80,95,now)==97.5);
+        assert(rough.raised(80,118,now)==120);
+        assert(rough.raised(70,118,now)==120);
+        assert(!rough.covers(80,170,now)&&rough.raised(80,170,now)==80);
+        // Held for two minutes, then given back in bigger steps down to the
+        // calm ceiling and in small ones from there.
+        goal=120;
+        for(int i=0;i<11;++i) goal=window(rough,goal,30);
+        assert(goal==120);
+        for(int i=0;i<4;++i) goal=window(rough,goal,30);
+        assert(goal==110);
+        for(int i=0;i<9;++i) goal=window(rough,goal,30);
+        assert(goal==80);
+        for(int i=0;i<3;++i) goal=window(rough,goal,30);
+        assert(goal==77.5);
+        // Long over: the next hiccup is an ordinary one again.
+        now+=600*s; rough.dropout(now);
+        assert(rough.raised(79,95,now)==80);
     }
 
     MacAudioRing ring;

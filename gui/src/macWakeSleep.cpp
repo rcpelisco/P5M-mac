@@ -131,11 +131,11 @@ MacWakeSleep::~MacWakeSleep()
 
 void MacWakeSleep::simulateUserActivity()
 {
-    IOPMAssertionID id = 0;
-    IOReturn rc = 0;
-    rc = IOPMAssertionDeclareUserActivity(CFSTR("chiaki-ng controller input"), kIOPMUserActiveLocal, &id);
+    // The same id every time extends one assertion; a new one each second left
+    // hundreds open until they timed out.
+    const IOReturn rc = IOPMAssertionDeclareUserActivity(CFSTR("chiaki-ng controller input"), kIOPMUserActiveLocal, &activity_id);
     if(rc == kIOReturnSuccess)
-        qCDebug(chiakiGui) << "Successfully sent controller activity to MacOS with ID:" << id;
+        qCDebug(chiakiGui) << "Successfully sent controller activity to MacOS with ID:" << activity_id;
     else
         qCCritical(chiakiGui) << "Failed sending controller activity to MacOS";  
 }
