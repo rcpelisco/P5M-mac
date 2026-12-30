@@ -40,6 +40,8 @@ class QmlSettings : public QObject
     Q_PROPERTY(float hapticOverride READ hapticOverride WRITE setHapticOverride NOTIFY hapticOverrideChanged)
     Q_PROPERTY(int macBluetoothHaptics READ macBluetoothHaptics WRITE setMacBluetoothHaptics NOTIFY macBluetoothHapticsChanged)
     Q_PROPERTY(bool macBluetoothHapticsFullDetail READ macBluetoothHapticsFullDetail WRITE setMacBluetoothHapticsFullDetail NOTIFY macBluetoothHapticsFullDetailChanged)
+    Q_PROPERTY(bool macBluetoothHapticsPairs READ macBluetoothHapticsPairs WRITE setMacBluetoothHapticsPairs NOTIFY macBluetoothHapticsPairsChanged)
+    Q_PROPERTY(int macBluetoothHapticsStrength READ macBluetoothHapticsStrength WRITE setMacBluetoothHapticsStrength NOTIFY macBluetoothHapticsStrengthChanged)
     Q_PROPERTY(bool checkUpdates READ checkUpdates WRITE setCheckUpdates NOTIFY checkUpdatesChanged)
     Q_PROPERTY(bool turnOffControllers READ turnOffControllers WRITE setTurnOffControllers NOTIFY turnOffControllersChanged)
     Q_PROPERTY(bool copyPicture READ copyPicture WRITE setCopyPicture NOTIFY copyPictureChanged)
@@ -295,6 +297,10 @@ public:
     void setMacBluetoothHaptics(int mode);
     bool macBluetoothHapticsFullDetail() const;
     void setMacBluetoothHapticsFullDetail(bool full_detail);
+    bool macBluetoothHapticsPairs() const;
+    void setMacBluetoothHapticsPairs(bool pairs);
+    int macBluetoothHapticsStrength() const;
+    void setMacBluetoothHapticsStrength(int strength);
     bool hdrOutput() const;
     void setHdrOutput(bool enabled);
 
@@ -691,6 +697,8 @@ signals:
     void hapticOverrideChanged();
     void macBluetoothHapticsChanged();
     void macBluetoothHapticsFullDetailChanged();
+    void macBluetoothHapticsPairsChanged();
+    void macBluetoothHapticsStrengthChanged();
     void checkUpdatesChanged();
     void turnOffControllersChanged();
     void copyPictureChanged();

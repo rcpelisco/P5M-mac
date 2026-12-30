@@ -110,6 +110,8 @@ class SdeckHapticsWorker;
 		float haptic_override;
 		int mac_bt_haptics;
 		bool mac_bt_haptics_full_detail;
+		bool mac_bt_haptics_pairs;
+		int mac_bt_haptics_strength;
 		ChiakiDisableAudioVideo audio_video_disabled;
 		RumbleHapticsIntensity rumble_haptics_intensity;
 		bool buttons_by_pos;
@@ -334,6 +336,8 @@ class StreamSession : public QObject
 		std::atomic<MacBluetoothHaptics *> bt_haptics_live { nullptr };
 		int mac_bt_haptics = 0;
 		bool mac_bt_haptics_full_detail = false;
+		bool mac_bt_haptics_pairs = false;
+		int mac_bt_haptics_strength = 0;
 		void StartBluetoothHaptics();
 #endif
 		SDL_AudioCVT haptics_cvt;

@@ -485,6 +485,51 @@
         <source>Holding the Create (share) button also puts the picture on the Mac&apos;s clipboard, ready to paste, at the stream&apos;s resolution. It replaces what was there. The PS5 still saves its own screenshot.</source>
         <translation>Create (शेयर) बटन दबाए रखने पर तस्वीर स्ट्रीम के रिज़ॉल्यूशन में Mac के क्लिपबोर्ड पर भी आ जाती है, पेस्ट करने के लिए तैयार। वहाँ जो पहले था, वह बदल जाता है। PS5 अपना स्क्रीनशॉट अलग से सहेजता रहता है।</translation>
     </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Bluetooth haptics messages</source>
+        <translation>ब्लूटूथ हैप्टिक्स संदेश</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Combined: while vibration arrives faster than Bluetooth can carry it, two pieces go in one message, so less of it is late or lost. Experimental: if vibration stops or feels wrong, go back to Standard. Only for the raw track over Bluetooth. Changes apply to the next session.</source>
+        <translation>संयुक्त: जब कंपन ब्लूटूथ की क्षमता से तेज़ आता है, तो दो हिस्से एक ही संदेश में जाते हैं, जिससे कम कंपन देर से पहुँचता या खोता है। प्रायोगिक: अगर कंपन रुक जाए या ठीक न लगे, तो मानक पर लौटें। केवल ब्लूटूथ पर कच्चे ट्रैक के लिए। बदलाव अगले सत्र से लागू होंगे।</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Standard</source>
+        <translation>मानक</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Combined (experimental)</source>
+        <translation>संयुक्त (प्रायोगिक)</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Bluetooth haptics strength</source>
+        <translation>Bluetooth हैप्टिक्स की तीव्रता</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Stronger than what the PS5 sends, for when vibration over Bluetooth feels soft. The strongest peaks are rounded off, so some differences between strong vibrations get smaller, and it uses more battery. Only for the raw track over Bluetooth. Changes apply to the next session.</source>
+        <translation>PS5 जो भेजता है उससे तेज़, जब Bluetooth पर कंपन हल्का लगे। सबसे तेज़ झटके थोड़े नरम किए जाते हैं, इसलिए तेज़ कंपनों के बीच का कुछ अंतर कम हो जाता है, और बैटरी ज़्यादा खर्च होती है। केवल Bluetooth पर रॉ ट्रैक के लिए। बदलाव अगले सत्र से लागू होंगे।</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Same as the PS5 sends</source>
+        <translation>जैसा PS5 भेजता है</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Stronger</source>
+        <translation>ज़्यादा तेज़</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Strongest</source>
+        <translation>सबसे तेज़</translation>
+    </message>
 </context>
 <context>
     <name>ConfirmDialog</name>

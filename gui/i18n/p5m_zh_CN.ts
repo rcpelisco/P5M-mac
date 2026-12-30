@@ -485,6 +485,51 @@
         <source>Holding the Create (share) button also puts the picture on the Mac&apos;s clipboard, ready to paste, at the stream&apos;s resolution. It replaces what was there. The PS5 still saves its own screenshot.</source>
         <translation>长按“创建”（分享）键时，画面也会以串流分辨率复制到 Mac 的剪贴板，可直接粘贴。原有内容会被替换。PS5 仍会保存自己的截图。</translation>
     </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Bluetooth haptics messages</source>
+        <translation>蓝牙触觉消息</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Combined: while vibration arrives faster than Bluetooth can carry it, two pieces go in one message, so less of it is late or lost. Experimental: if vibration stops or feels wrong, go back to Standard. Only for the raw track over Bluetooth. Changes apply to the next session.</source>
+        <translation>合并：当振动数据超出蓝牙的传输能力时，两段数据合为一条消息发送，减少延迟和丢失。实验性功能：如果振动消失或手感异常，请改回“标准”。仅适用于通过蓝牙传输的原始音轨。更改将在下次会话生效。</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Standard</source>
+        <translation>标准</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Combined (experimental)</source>
+        <translation>合并（实验性）</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Bluetooth haptics strength</source>
+        <translation>蓝牙触觉强度</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Stronger than what the PS5 sends, for when vibration over Bluetooth feels soft. The strongest peaks are rounded off, so some differences between strong vibrations get smaller, and it uses more battery. Only for the raw track over Bluetooth. Changes apply to the next session.</source>
+        <translation>比 PS5 发送的更强，适合蓝牙振动感觉偏弱时使用。最强的峰值会被柔化，因此强振动之间的部分差别会变小，也会更耗电。仅用于蓝牙原始轨道。更改将在下次会话生效。</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Same as the PS5 sends</source>
+        <translation>与 PS5 发送的一致</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Stronger</source>
+        <translation>更强</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Strongest</source>
+        <translation>最强</translation>
+    </message>
 </context>
 <context>
     <name>ConfirmDialog</name>

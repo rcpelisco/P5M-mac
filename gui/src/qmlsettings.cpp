@@ -200,6 +200,28 @@ void QmlSettings::setMacBluetoothHapticsFullDetail(bool full_detail)
     emit macBluetoothHapticsFullDetailChanged();
 }
 
+bool QmlSettings::macBluetoothHapticsPairs() const
+{
+    return settings->GetMacBluetoothHapticsPairs();
+}
+
+void QmlSettings::setMacBluetoothHapticsPairs(bool pairs)
+{
+    settings->SetMacBluetoothHapticsPairs(pairs);
+    emit macBluetoothHapticsPairsChanged();
+}
+
+int QmlSettings::macBluetoothHapticsStrength() const
+{
+    return settings->GetMacBluetoothHapticsStrength();
+}
+
+void QmlSettings::setMacBluetoothHapticsStrength(int strength)
+{
+    settings->SetMacBluetoothHapticsStrength(strength);
+    emit macBluetoothHapticsStrengthChanged();
+}
+
 int QmlSettings::macBluetoothHaptics() const
 {
     return settings->GetMacBluetoothHaptics();
@@ -2092,6 +2114,8 @@ void QmlSettings::refreshAllKeys()
     emit hapticOverrideChanged();
     emit macBluetoothHapticsChanged();
     emit macBluetoothHapticsFullDetailChanged();
+    emit macBluetoothHapticsPairsChanged();
+    emit macBluetoothHapticsStrengthChanged();
     emit checkUpdatesChanged();
     emit turnOffControllersChanged();
     emit copyPictureChanged();

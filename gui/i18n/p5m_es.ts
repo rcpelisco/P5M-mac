@@ -485,6 +485,51 @@
         <source>Holding the Create (share) button also puts the picture on the Mac&apos;s clipboard, ready to paste, at the stream&apos;s resolution. It replaces what was there. The PS5 still saves its own screenshot.</source>
         <translation>Al mantener pulsado el botón Crear (compartir), la imagen también se copia al portapapeles del Mac, lista para pegar, con la resolución de la transmisión. Reemplaza lo que hubiera. La PS5 sigue guardando su propia captura.</translation>
     </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Bluetooth haptics messages</source>
+        <translation>Mensajes hápticos por Bluetooth</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Combined: while vibration arrives faster than Bluetooth can carry it, two pieces go in one message, so less of it is late or lost. Experimental: if vibration stops or feels wrong, go back to Standard. Only for the raw track over Bluetooth. Changes apply to the next session.</source>
+        <translation>Combinados: cuando la vibración llega más rápido de lo que el Bluetooth puede llevarla, dos partes van en un mismo mensaje, así menos vibración llega tarde o se pierde. Experimental: si la vibración se detiene o se siente mal, vuelve a Estándar. Solo para la pista cruda por Bluetooth. Los cambios se aplican a la próxima sesión.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Standard</source>
+        <translation>Estándar</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Combined (experimental)</source>
+        <translation>Combinados (experimental)</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Bluetooth haptics strength</source>
+        <translation>Intensidad háptica por Bluetooth</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Stronger than what the PS5 sends, for when vibration over Bluetooth feels soft. The strongest peaks are rounded off, so some differences between strong vibrations get smaller, and it uses more battery. Only for the raw track over Bluetooth. Changes apply to the next session.</source>
+        <translation>Más fuerte que lo que envía la PS5, para cuando la vibración por Bluetooth se siente suave. Los picos más fuertes se redondean, así que algunas diferencias entre vibraciones fuertes se reducen, y gasta más batería. Solo para la pista cruda por Bluetooth. Los cambios se aplican a la próxima sesión.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Same as the PS5 sends</source>
+        <translation>Igual que la envía la PS5</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Stronger</source>
+        <translation>Más fuerte</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Strongest</source>
+        <translation>La más fuerte</translation>
+    </message>
 </context>
 <context>
     <name>ConfirmDialog</name>

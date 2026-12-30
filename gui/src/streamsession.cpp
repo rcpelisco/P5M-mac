@@ -359,6 +359,8 @@ StreamSessionConnectInfo::StreamSessionConnectInfo(
 	this->haptic_override = 1.0f;
 	this->mac_bt_haptics = settings->GetMacBluetoothHaptics();
 	this->mac_bt_haptics_full_detail = settings->GetMacBluetoothHapticsFullDetail();
+	this->mac_bt_haptics_pairs = settings->GetMacBluetoothHapticsPairs();
+	this->mac_bt_haptics_strength = settings->GetMacBluetoothHapticsStrength();
 #if CHIAKI_GUI_ENABLE_STEAMDECK_NATIVE
 	this->enable_steamdeck_haptics = settings->GetSteamDeckHapticsEnabled();
 	this->vertical_sdeck = settings->GetVerticalDeckEnabled();
@@ -579,6 +581,8 @@ StreamSession::StreamSession(const StreamSessionConnectInfo &connect_info, QObje
 #ifdef Q_OS_MACOS
 	mac_bt_haptics = connect_info.mac_bt_haptics;
 	mac_bt_haptics_full_detail = connect_info.mac_bt_haptics_full_detail;
+	mac_bt_haptics_pairs = connect_info.mac_bt_haptics_pairs;
+	mac_bt_haptics_strength = connect_info.mac_bt_haptics_strength;
 #endif
 #if CHIAKI_LIB_ENABLE_PI_DECODER
 	if(connect_info.decoder == Decoder::Pi && chiaki_connect_info.video_profile.codec != CHIAKI_CODEC_H264)
@@ -2201,7 +2205,7 @@ void StreamSession::StartBluetoothHaptics()
 	if(mac_bt_haptics == 1)
 		bt_haptics = MacDualSenseCoreHaptics::Open(log.GetChiakiLog());
 	else
-		bt_haptics = MacDualSenseBluetooth::Open(log.GetChiakiLog(), mac_bt_haptics_full_detail);
+		bt_haptics = MacDualSenseBluetooth::Open(log.GetChiakiLog(), mac_bt_haptics_full_detail, mac_bt_haptics_pairs, mac_bt_haptics_strength);
 	if(!bt_haptics)
 	{
 		CHIAKI_LOGI(log.GetChiakiLog(), "[haptics-bt] no DualSense for %s; haptics stay as rumble",

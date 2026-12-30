@@ -29,6 +29,10 @@ namespace {
 // each, because most of it is speaker space we do not use. What helps is not
 // waiting: asynchronous reports, a few in flight, went ~3x faster.
 constexpr size_t REPORT_SIZE_32 = 142;
+// Report 0x33: 206 bytes, the next size the controller declares. It takes the
+// two blocks of 0x39 in the same layout without the speaker space: 1.45x the
+// bytes of 0x32 for twice the track. Only while the link is behind (LinkFlow).
+constexpr size_t REPORT_SIZE_33 = 206;
 // Report 0x39 (DS5Dongle): 547 bytes, two haptics blocks under a 0xD2 header,
 // room for two 200-byte Opus speaker packets that we leave empty. Opt-in with
 // P5M_BT_HAPTICS_REPORT=39: a dev saw fine detail (Astro Bot's glass) come
@@ -38,6 +42,7 @@ constexpr size_t MAX_REPORT_SIZE = REPORT_SIZE_39;
 constexpr int MAX_BLOCKS_PER_REPORT = 2;
 constexpr size_t SAMPLES_OFFSET = 13;
 constexpr size_t SAMPLES_BYTES = 64;        // one block
+static_assert(12 + 2 * SAMPLES_BYTES + 4 <= REPORT_SIZE_33); // headers, two blocks, CRC
 constexpr int MAX_IN_FLIGHT = 4;            // ~43 ms of track on the way; more fails with NoMemory
 
 // Bytes 5-9: depth of the audio queue INSIDE the controller, in frames. The
@@ -183,10 +188,14 @@ struct MacDualSenseBluetooth::Impl
 	std::thread thread;
 	std::atomic<bool> running { false };
 	uint8_t sequence = 0;     // high nibble of byte 1
-	uint8_t audio_counter = 0; // byte 10 of 0x32, byte 9 of 0x39 (+2)
+	uint8_t audio_counter = 0; // byte 10 of 0x32, byte 9 of 0x33 and 0x39 (+2)
 	bool report39 = false;
 	bool lowpass = true;
-	size_t report_size = REPORT_SIZE_32;
+	bool pairs = false; // two blocks in a 0x33 while the link is behind
+	float boost = 1.0f; // over the console's level; set before the threads start
+	// Diary of the track as the console sent it (takion writes, sender reads).
+	std::atomic<float> track_peak { 0.0f };
+	std::atomic<unsigned> track_loud { 0 }, track_samples { 0 };
 	int blocks_per_report = 1;
 	bool lost = false; // sender thread: the controller went away
 
@@ -228,7 +237,7 @@ struct MacDualSenseBluetooth::Impl
 			return false;
 		r[1] = uint8_t((sequence & 0x0F) << 4) | (r[1] & 0x0F);
 		sequence = (sequence + 1) & 0x0F;
-		if(r[0] == 0x32 || r[0] == 0x39)
+		if(r[0] == 0x32 || r[0] == 0x33 || r[0] == 0x39)
 			stampCounter(r);
 		sign(r, size);
 		return IOHIDDeviceSetReport(device, kIOHIDReportTypeOutput, r[0], r, CFIndex(size)) == kIOReturnSuccess;
@@ -257,7 +266,7 @@ struct MacDualSenseBluetooth::Impl
 
 	void stampCounter(uint8_t *r)
 	{
-		if(r[0] == 0x39)
+		if(r[0] != 0x32)
 		{
 			r[9] = audio_counter;
 			audio_counter = uint8_t(audio_counter + 2);
@@ -266,12 +275,14 @@ struct MacDualSenseBluetooth::Impl
 			r[10] = audio_counter++;
 	}
 
-	void build(uint8_t *r, const uint8_t *samples)
+	// Returns the report's size.
+	size_t build(uint8_t *r, const uint8_t *samples, int blocks)
 	{
-		memset(r, 0, report_size);
-		if(report39)
+		const size_t size = report39 ? REPORT_SIZE_39 : blocks == 2 ? REPORT_SIZE_33 : REPORT_SIZE_32;
+		memset(r, 0, size);
+		if(blocks == 2)
 		{
-			r[0] = 0x39;
+			r[0] = report39 ? 0x39 : 0x33;
 			r[2] = 0x91;                   // packet 0x11 (audio control), sized
 			r[3] = 0x06;
 			r[4] = 0x7E;                   // bit 6 required; bit 0 = mic (off)
@@ -279,7 +290,7 @@ struct MacDualSenseBluetooth::Impl
 			r[10] = 0xD2;                  // packet 0x12 (haptics), sized, bit 6
 			r[11] = SAMPLES_BYTES;
 			memcpy(r + 12, samples, SAMPLES_BYTES * 2);
-			return;
+			return size;
 		}
 		r[0] = 0x32;
 		r[2] = 0x91;                       // packet 0x11 (audio control), sized
@@ -289,6 +300,7 @@ struct MacDualSenseBluetooth::Impl
 		r[11] = 0x92;                      // packet 0x12 (haptics), sized
 		r[12] = SAMPLES_BYTES;
 		memcpy(r + SAMPLES_OFFSET, samples, SAMPLES_BYTES);
+		return size;
 	}
 
 	// Callbacks carregam somente o slot; nunca apontam para a sessão/Impl.
@@ -302,7 +314,7 @@ struct MacDualSenseBluetooth::Impl
 	}
 
 	// False quando todos os slots ainda aguardam seus próprios callbacks.
-	bool sendAsync(const uint8_t *report)
+	bool sendAsync(const uint8_t *report, size_t report_size)
 	{
 		if(!device)
 			return true; // waiting for reopen(); this block is lost
@@ -381,7 +393,7 @@ struct MacDualSenseBluetooth::Impl
 	void loop();
 };
 
-std::unique_ptr<MacDualSenseBluetooth> MacDualSenseBluetooth::Open(ChiakiLog *log, bool full_detail)
+std::unique_ptr<MacDualSenseBluetooth> MacDualSenseBluetooth::Open(ChiakiLog *log, bool full_detail, bool pairs, int strength)
 {
 	initCrc();
 	auto impl = std::make_unique<Impl>();
@@ -394,6 +406,8 @@ std::unique_ptr<MacDualSenseBluetooth> MacDualSenseBluetooth::Open(ChiakiLog *lo
 		return nullptr;
 	impl->device = dev;
 	impl->lowpass = !full_detail;
+	impl->pairs = pairs;
+	impl->boost = p5m::haptics::strengthBoost(strength);
 	if(const char *env = getenv("P5M_BT_HAPTICS_LOWPASS"); env && strcmp(env, "0") == 0)
 		impl->lowpass = false;
 	// To compare delay against holes: fewer reports on the way at once.
@@ -402,12 +416,11 @@ std::unique_ptr<MacDualSenseBluetooth> MacDualSenseBluetooth::Open(ChiakiLog *lo
 	if(const char *env = getenv("P5M_BT_HAPTICS_REPORT"); env && strcmp(env, "39") == 0)
 	{
 		impl->report39 = true;
-		impl->report_size = REPORT_SIZE_39;
 		impl->blocks_per_report = 2;
 	}
-	CHIAKI_LOGI(log, "[haptics-bt] DualSense%s over Bluetooth: raw haptics through report %s, controller low-pass %s, up to %zu in flight",
+	CHIAKI_LOGI(log, "[haptics-bt] DualSense%s over Bluetooth: raw haptics through report %s, controller low-pass %s, strength x%.1f, up to %zu in flight",
 		intProperty(dev, CFSTR(kIOHIDProductIDKey)) == 0x0DF2 ? " Edge" : "",
-		impl->report39 ? "0x39 (two blocks per report)" : "0x32", impl->lowpass ? "on" : "off", impl->reports->limit);
+		impl->report39 ? "0x39 (two blocks per report)" : impl->pairs ? "0x32, or 0x33 with two blocks while the link is behind" : "0x32", impl->lowpass ? "on" : "off", impl->boost, impl->reports->limit);
 
 	Impl *d = impl.get();
 	d->running = true;
@@ -450,15 +463,26 @@ void MacDualSenseBluetooth::Push(const uint8_t *pcm16, size_t frames, float gain
 			CHIAKI_LOGW(d->log, "[haptics-bt] ring full, dropping haptics");
 		return;
 	}
+	float peak = 0.0f;
+	unsigned loud = 0, sounding = 0;
 	for(size_t i = 0; i < bytes; i++)
 	{
 		int16_t sample;
 		memcpy(&sample, pcm16 + i * sizeof(int16_t), sizeof(sample));
 		float v = float(sample) / REFERENCE;
-		v = std::clamp(v, -1.0f, 1.0f) * 127.0f * gain;
+		v = std::clamp(v, -1.0f, 1.0f) * gain;
+		const float level = std::fabs(v);
+		peak = std::max(peak, level);
+		sounding += sample != 0;
+		loud += level * d->boost > p5m::haptics::LIMIT_KNEE;
+		v = p5m::haptics::boosted(v, d->boost) * 127.0f;
 		d->ring[(w + i) % RING_BYTES] = uint8_t(int8_t(std::lround(std::clamp(v, -128.0f, 127.0f))));
 	}
 	d->ring_w.store(w + bytes, std::memory_order_release);
+	if(peak > d->track_peak.load(std::memory_order_relaxed))
+		d->track_peak.store(peak, std::memory_order_relaxed);
+	d->track_loud.fetch_add(loud, std::memory_order_relaxed);
+	d->track_samples.fetch_add(sounding, std::memory_order_relaxed);
 }
 
 void MacDualSenseBluetooth::Impl::loop()
@@ -482,7 +506,7 @@ void MacDualSenseBluetooth::Impl::loop()
 	const bool power = fullPower();
 	CHIAKI_LOGI(log, "[haptics-bt] full motor power %s", power ? "accepted" : "refused");
 	watch();
-	unsigned busy = 0, recovered = 0, skipped_silent = 0;
+	unsigned busy = 0, recovered = 0, skipped_silent = 0, paired = 0;
 	p5m::haptics::LinkFlow flow;
 
 	uint64_t next = nowNs();
@@ -510,7 +534,8 @@ void MacDualSenseBluetooth::Impl::loop()
 		}
 		{
 		bool send_any = false, signal_any = false;
-		for(int block = 0; block < BLOCKS_PER_REPORT; block++)
+		int blocks = BLOCKS_PER_REPORT;
+		for(int block = 0; block < blocks; block++)
 		{
 			uint8_t *blk = samples + block * SAMPLES_BYTES;
 			// The ring is read once per report (two console packets arrive in
@@ -637,19 +662,26 @@ void MacDualSenseBluetooth::Impl::loop()
 
 			send_any |= !parked;
 			signal_any |= signal;
+			if(pairs && blocks == 1 && signal && flow.pair(queued, SAMPLES_BYTES, reports->inFlight()))
+				blocks = 2;
 		}
 
 		if(send_any && !signal_any && flow.skipSilence(silent_loops, reports->inFlight()))
 			skipped_silent++;
 		else if(send_any)
 		{
-			build(report, samples);
+			const size_t size = build(report, samples, blocks);
 			const uint64_t t0 = nowNs();
-			sendAsync(report);
+			sendAsync(report, size);
 			const uint64_t took = nowNs() - t0;
 			send_peak_ns = std::max(send_peak_ns, took);
 			send_sum_ns += took;
 			sent++;
+			if(blocks > BLOCKS_PER_REPORT)
+			{
+				paired++;
+				next += PERIOD_NS; // it carries two periods of track
+			}
 			if(!signal_any)
 				sent_silent++;
 		}
@@ -688,14 +720,16 @@ after_send:
 		if(now - last_diary >= DIARY_EVERY_NS)
 		{
 			last_diary = now;
+			const unsigned loud = track_loud.exchange(0), sounding = track_samples.exchange(0);
 			CHIAKI_LOGI(log, "[haptics-bt] 10s: sent %u (%u silent), gaps %u, late %u, refused %u, parked %u, "
 				"queue avg %zu peak %zu B, dropped %zu B, ring skipped %u full %u, resampled %u, "
-				"missed deadlines %u, busy %u, submit avg %.2f peak %.2f ms, delivered avg %.1f peak %.1f ms, failed %u, slots recovered %u, silence skipped %u",
+				"missed deadlines %u, busy %u, submit avg %.2f peak %.2f ms, delivered avg %.1f peak %.1f ms, failed %u, slots recovered %u, silence skipped %u, paired %u, track peak %.0f%%, near the limit %.1f%%",
 				sent, sent_silent, gaps, late, refused, parks, loops ? queue_sum / loops : 0, queue_peak, dropped,
 				ring_skipped.exchange(0), ring_full.exchange(0), resampled, missed,
 				busy, sent ? send_sum_ns / 1e6 / sent : 0.0, send_peak_ns / 1e6,
-				reports->done ? reports->sum_ns / 1e6 / reports->done : 0.0, reports->peak_ns / 1e6, reports->failed, recovered, skipped_silent);
-			skipped_silent = recovered = busy = reports->done = reports->failed = 0;
+				reports->done ? reports->sum_ns / 1e6 / reports->done : 0.0, reports->peak_ns / 1e6, reports->failed, recovered, skipped_silent, paired,
+				track_peak.exchange(0.0f) * 100.0f, sounding ? 100.0 * loud / sounding : 0.0);
+			paired = skipped_silent = recovered = busy = reports->done = reports->failed = 0;
 			reports->sum_ns = reports->peak_ns = 0;
 			sent = sent_silent = gaps = late = refused = parks = missed = resampled = 0;
 			queue_peak = queued;
@@ -716,7 +750,7 @@ after_send:
 
 	// Silence on the way out: the coil holds the last vibration otherwise.
 	memset(samples, 0, sizeof(samples));
-	build(report, samples);
+	const size_t last_size = build(report, samples, BLOCKS_PER_REPORT);
 	// O prazo cobre o timeout de 1 s dos relatórios e o silêncio final.
 	// A espera é limitada; Close/Unschedule não prometem cancelar callbacks.
 	const uint64_t stop_started = nowNs();
@@ -724,7 +758,7 @@ after_send:
 	const uint64_t give_up = stop_started + 1'200'000'000;
 	while(reports->inFlight() >= reports->limit && nowNs() < silence_deadline)
 		waitUntil(nowNs() + 5'000'000);
-	sendAsync(report);
+	sendAsync(report, last_size);
 	// Drene enquanto a run loop ainda consegue entregar conclusões.
 	while(reports->inFlight() > 0 && nowNs() < give_up)
 		waitUntil(nowNs() + 5'000'000);

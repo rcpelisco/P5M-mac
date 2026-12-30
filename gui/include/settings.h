@@ -372,6 +372,12 @@ class Settings : public QObject
 		// P5M (macOS): raw track without the controller's low-pass filter
 		bool GetMacBluetoothHapticsFullDetail() const	{ return settings.value("settings/mac_bt_haptics_full_detail", false).toBool(); }
 		void SetMacBluetoothHapticsFullDetail(bool full_detail)	{ settings.setValue("settings/mac_bt_haptics_full_detail", full_detail); }
+		// P5M (macOS): two blocks in one report while the link is behind
+		bool GetMacBluetoothHapticsPairs() const	{ return settings.value("settings/mac_bt_haptics_pairs", false).toBool(); }
+		void SetMacBluetoothHapticsPairs(bool pairs)	{ settings.setValue("settings/mac_bt_haptics_pairs", pairs); }
+		// P5M (macOS): 0 = the console's level, 1 = stronger, 2 = strongest
+		int GetMacBluetoothHapticsStrength() const	{ return qBound(0, settings.value("settings/mac_bt_haptics_strength", 0).toInt(), 2); }
+		void SetMacBluetoothHapticsStrength(int strength)	{ settings.setValue("settings/mac_bt_haptics_strength", qBound(0, strength, 2)); }
 
 		ChiakiVideoResolutionPreset GetResolutionLocalPS4() const;
 		ChiakiVideoResolutionPreset GetResolutionRemotePS4() const;

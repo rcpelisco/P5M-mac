@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-AGPL-3.0-only-OpenSSL
+#include <algorithm>
+#include <cmath>
 #include <macHidAsyncReports.h>
 #include <macHapticsFlow.h>
 #include <cstdio>
@@ -52,6 +54,53 @@ int main()
         // The block that stops the coil is never skipped, nor silence on a free link.
         CHECK(!LinkFlow::skipSilence(0, 4) && !LinkFlow::skipSilence(1, 4));
         CHECK(!LinkFlow::skipSilence(5, 1) && LinkFlow::skipSilence(2, 2));
+        // Strength: untouched at the console's level; otherwise stronger, in
+        // order, symmetric and never past full scale.
+        using namespace p5m::haptics;
+        for(int level = 0; level <= 2; level++)
+        {
+            const float boost = strengthBoost(level);
+            float last = -1.0f;
+            for(int i = 0; i <= 1000; i++)
+            {
+                const float v = i / 1000.0f, out = boosted(v, boost);
+                CHECK(level > 0 || out == v);
+                CHECK(out >= v - 1e-6f && out <= 1.0f && out >= last && boosted(-v, boost) == -out);
+                CHECK(i == 0 || out - last < 0.0025f); // no step at the knee
+                last = out;
+            }
+            CHECK(std::fabs(boosted(0.1f, boost) - 0.1f * boost) < 1e-6f);
+        }
+        CHECK(strengthBoost(1) < strengthBoost(2));
+        // A pair needs a link that is behind and a whole second block waiting.
+        CHECK(!LinkFlow::pair(64, 64, 0) && !LinkFlow::pair(128, 64, 1));
+        CHECK(!LinkFlow::pair(62, 64, 3) && LinkFlow::pair(64, 64, 2));
+    }
+    {
+        // A sustained vibration on a link that takes 15.2 ms per report.
+        using p5m::haptics::LinkFlow;
+        const auto lost = [](bool pairs) {
+            double link_free = 0, now = 0, arrived = 0, sent = 0, dropped = 0, done[4] = {};
+            LinkFlow flow;
+            const auto on_the_way = [&] { return std::size_t(std::count_if(done, done + 4, [&](double t) { return t > now; })); };
+            while(now < 10000) {
+                now += 10.672;
+                flow.tick(on_the_way() == 4);
+                if(on_the_way() == 4)
+                    now = *std::min_element(done, done + 4);
+                arrived = std::floor(now * 6) ;
+                double queued = arrived - sent - dropped;
+                if(queued > flow.ceiling()) { dropped += queued - flow.ceiling(); queued = flow.ceiling(); }
+                if(queued < 64) continue;
+                const bool two = pairs && LinkFlow::pair(std::size_t(queued - 64), 64, on_the_way());
+                link_free = std::max(link_free, now) + 15.2;
+                *std::min_element(done, done + 4) = link_free;
+                sent += two ? 128 : 64;
+                if(two) now += 10.672;
+            }
+            return dropped / arrived;
+        };
+        CHECK(lost(false) > 0.2 && lost(true) < 0.01);
     }
     using Pool = MacHidAsyncReports<4, 142>;
     auto pool = std::make_unique<Pool>();

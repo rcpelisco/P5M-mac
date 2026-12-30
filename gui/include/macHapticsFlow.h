@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cmath>
 #include <cstddef>
 
 namespace p5m::haptics {
@@ -36,8 +37,42 @@ public:
         return silent_blocks >= 2 && in_flight >= 2;
     }
 
+    // Measured with a DualSense and Game Mode on: the link delivers ~65 reports
+    // a second and the track needs 94 of one block, so a sustained vibration
+    // lost a quarter of itself. With reports still on the way and a second block
+    // already waiting, both go together. An isolated hit never waits for this.
+    static bool pair(std::size_t queued_after_first, std::size_t block, std::size_t in_flight)
+    {
+        return in_flight >= 2 && queued_after_first >= block;
+    }
+
 private:
     int hold = 0;
 };
+
+// How much stronger than the console's own level the track is played.
+constexpr float strengthBoost(int level)
+{
+    return level <= 0 ? 1.0f : level == 1 ? 1.5f : 2.0f;
+}
+
+// Where a boosted track starts being rounded off.
+constexpr float LIMIT_KNEE = 0.6f;
+
+// `v` is a sample from -1 to 1. Doubling the track with a plain clip felt
+// rough, because the peaks came out square: past the knee they bend instead,
+// and never go over full scale. No boost leaves the track exactly as it came.
+inline float boosted(float v, float boost)
+{
+    if (boost <= 1.0f)
+        return v;
+    const float x = std::fabs(v) * boost;
+    if (x <= LIMIT_KNEE)
+        return v * boost;
+    // Scaled so that full scale stays full scale: never softer than it came.
+    const auto bend = [](float at) { return std::tanh((at - LIMIT_KNEE) / (1.0f - LIMIT_KNEE)); };
+    const float y = LIMIT_KNEE + (1.0f - LIMIT_KNEE) * bend(x) / bend(boost);
+    return std::copysign(std::fmin(y, 1.0f), v);
+}
 
 } // namespace p5m::haptics
