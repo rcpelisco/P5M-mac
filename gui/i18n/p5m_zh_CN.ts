@@ -425,6 +425,26 @@
         <source>Every option, for tinkering: frame rate, codec and HDR, bitrate, window, renderer, audio, keyboard, profiles...</source>
         <translation>所有选项，供调校使用：帧率、编解码器和 HDR、码率、窗口、渲染器、音频、键盘、配置文件…</translation>
     </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Bluetooth haptics detail</source>
+        <translation>蓝牙触觉细节</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Filtered: the controller removes the finest vibrations, for a softer feel. Full detail: keeps them, so textures feel crisper but can also feel rougher. Only for the raw track over Bluetooth. Changes apply to the next session.</source>
+        <translation>过滤：手柄会滤除最细微的振动，手感更柔和。完整细节：保留这些振动，质感更鲜明，但也可能更粗糙。仅适用于通过蓝牙传输的原始音轨。更改将在下次会话生效。</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Filtered</source>
+        <translation>过滤</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Full detail</source>
+        <translation>完整细节</translation>
+    </message>
 </context>
 <context>
     <name>ConfirmDialog</name>

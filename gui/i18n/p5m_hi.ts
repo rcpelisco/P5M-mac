@@ -425,6 +425,26 @@
         <source>Every option, for tinkering: frame rate, codec and HDR, bitrate, window, renderer, audio, keyboard, profiles...</source>
         <translation>सभी विकल्प, प्रयोग के लिए: फ़्रेम रेट, कोडेक और HDR, बिटरेट, विंडो, रेंडरर, ऑडियो, कीबोर्ड, प्रोफ़ाइल...</translation>
     </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Bluetooth haptics detail</source>
+        <translation>ब्लूटूथ हैप्टिक्स की बारीकी</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Filtered: the controller removes the finest vibrations, for a softer feel. Full detail: keeps them, so textures feel crisper but can also feel rougher. Only for the raw track over Bluetooth. Changes apply to the next session.</source>
+        <translation>फ़िल्टर किया हुआ: कंट्रोलर सबसे बारीक कंपन हटा देता है, जिससे एहसास नरम रहता है। पूरी बारीकी: उन्हें बनाए रखता है, जिससे बनावट ज़्यादा साफ़ महसूस होती है, पर खुरदरी भी लग सकती है। केवल ब्लूटूथ पर रॉ ट्रैक के लिए। बदलाव अगले सत्र से लागू होते हैं।</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Filtered</source>
+        <translation>फ़िल्टर किया हुआ</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Full detail</source>
+        <translation>पूरी बारीकी</translation>
+    </message>
 </context>
 <context>
     <name>ConfirmDialog</name>

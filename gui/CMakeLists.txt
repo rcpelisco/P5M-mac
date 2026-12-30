@@ -91,6 +91,7 @@ if(APPLE)
 		include/macStreamActivity.h
 		src/macStreamActivity.mm
 		include/macDualSenseBluetooth.h
+		include/macHapticsFlow.h
 		src/macDualSenseBluetooth.mm
 		src/macDualSenseCoreHaptics.mm
 		src/macAudioOutput.mm

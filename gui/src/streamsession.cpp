@@ -357,6 +357,7 @@ StreamSessionConnectInfo::StreamSessionConnectInfo(
 	// scale here only doubled it (and a stale value silently weakened it).
 	this->haptic_override = 1.0f;
 	this->mac_bt_haptics = settings->GetMacBluetoothHaptics();
+	this->mac_bt_haptics_full_detail = settings->GetMacBluetoothHapticsFullDetail();
 #if CHIAKI_GUI_ENABLE_STEAMDECK_NATIVE
 	this->enable_steamdeck_haptics = settings->GetSteamDeckHapticsEnabled();
 	this->vertical_sdeck = settings->GetVerticalDeckEnabled();
@@ -576,6 +577,7 @@ StreamSession::StreamSession(const StreamSessionConnectInfo &connect_info, QObje
 	haptic_override = connect_info.haptic_override;
 #ifdef Q_OS_MACOS
 	mac_bt_haptics = connect_info.mac_bt_haptics;
+	mac_bt_haptics_full_detail = connect_info.mac_bt_haptics_full_detail;
 #endif
 #if CHIAKI_LIB_ENABLE_PI_DECODER
 	if(connect_info.decoder == Decoder::Pi && chiaki_connect_info.video_profile.codec != CHIAKI_CODEC_H264)
@@ -1497,6 +1499,10 @@ void StreamSession::UpdateGamepads()
 				// SDL's own setup right after opening the controller turns the
 				// mute light off; apply it again with the rest (lit = muted).
 				controller->SetDualsenseMic(muted);
+				// A controller that dropped comes back with loose triggers.
+				if (trigger_effects.valid && ps5_trigger_intensity >= 0)
+					controller->SetTriggerEffects(trigger_effects.type_left, trigger_effects.left,
+						trigger_effects.type_right, trigger_effects.right);
 			});
 			if (controller->IsDualSense() || controller->IsDualSenseEdge())
 			{
@@ -2183,7 +2189,7 @@ void StreamSession::StartBluetoothHaptics()
 	if(mac_bt_haptics == 1)
 		bt_haptics = MacDualSenseCoreHaptics::Open(log.GetChiakiLog());
 	else
-		bt_haptics = MacDualSenseBluetooth::Open(log.GetChiakiLog());
+		bt_haptics = MacDualSenseBluetooth::Open(log.GetChiakiLog(), mac_bt_haptics_full_detail);
 	if(!bt_haptics)
 	{
 		CHIAKI_LOGI(log.GetChiakiLog(), "[haptics-bt] no DualSense for %s; haptics stay as rumble",
@@ -3149,6 +3155,11 @@ void StreamSession::Event(ChiakiEvent *event)
 			memcpy(data_right, event->trigger_effects.right, 10);
 			uint8_t type_right = event->trigger_effects.type_right;
 			QMetaObject::invokeMethod(this, [this, type_left, data_left, type_right, data_right]() {
+				trigger_effects.valid = true;
+				trigger_effects.type_left = type_left;
+				trigger_effects.type_right = type_right;
+				memcpy(trigger_effects.left, data_left, sizeof(trigger_effects.left));
+				memcpy(trigger_effects.right, data_right, sizeof(trigger_effects.right));
 				for(auto controller : controllers)
 					controller->SetTriggerEffects(type_left, data_left, type_right, data_right);
 			});

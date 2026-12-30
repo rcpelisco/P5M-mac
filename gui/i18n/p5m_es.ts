@@ -425,6 +425,26 @@
         <source>Every option, for tinkering: frame rate, codec and HDR, bitrate, window, renderer, audio, keyboard, profiles...</source>
         <translation>Todas las opciones, para experimentar: frecuencia de fotogramas, códec y HDR, bitrate, ventana, renderizador, audio, teclado, perfiles...</translation>
     </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Bluetooth haptics detail</source>
+        <translation>Detalle de los hápticos por Bluetooth</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Filtered: the controller removes the finest vibrations, for a softer feel. Full detail: keeps them, so textures feel crisper but can also feel rougher. Only for the raw track over Bluetooth. Changes apply to the next session.</source>
+        <translation>Filtrado: el control elimina las vibraciones más finas, para una sensación más suave. Detalle completo: las conserva, así las texturas se sienten más definidas, pero también pueden sentirse más ásperas. Solo para la pista cruda por Bluetooth. Los cambios se aplican a la próxima sesión.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Filtered</source>
+        <translation>Filtrado</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Full detail</source>
+        <translation>Detalle completo</translation>
+    </message>
 </context>
 <context>
     <name>ConfirmDialog</name>

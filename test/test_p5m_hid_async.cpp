@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-AGPL-3.0-only-OpenSSL
 #include <macHidAsyncReports.h>
+#include <macHapticsFlow.h>
 #include <cstdio>
 
 #define CHECK(condition) do { if(!(condition)) { std::fprintf(stderr, "HID async assertion failed on line %d\n", __LINE__); return 1; } } while(0)
@@ -25,6 +26,32 @@ int main()
         }));
         CHECK(now == 110 && link.inFlight() == 1);
         CHECK(!link.waitForSlot(120, clock, [](uint64_t) { return false; }));
+    }
+    {
+        // A lower limit holds back sends, and freeing a slot lets one through.
+        MacHidAsyncReports<4, 142> link;
+        link.limit = 2;
+        auto *a = link.acquire(0);
+        CHECK(a && link.acquire(0) && !link.acquire(0) && link.inFlight() == 2);
+        link.complete(*a, 5, true);
+        CHECK(link.waitForSlot(10, [] { return uint64_t(6); }, [](uint64_t) { return false; }));
+        CHECK(link.acquire(6) && !link.acquire(6));
+    }
+    {
+        using p5m::haptics::LinkFlow;
+        LinkFlow flow;
+        CHECK(!flow.busy() && flow.ceiling() == LinkFlow::CEILING_FREE);
+        flow.tick(true);
+        CHECK(flow.busy() && flow.ceiling() == LinkFlow::CEILING_BUSY);
+        for(int i = 0; i < LinkFlow::BUSY_HOLD - 1; i++)
+            flow.tick(false);
+        CHECK(flow.busy());
+        flow.tick(false);
+        CHECK(!flow.busy() && flow.ceiling() == LinkFlow::CEILING_FREE);
+        CHECK(LinkFlow::CEILING_BUSY % 2 == 0 && LinkFlow::CEILING_FREE % 2 == 0); // stereo pairs
+        // The block that stops the coil is never skipped, nor silence on a free link.
+        CHECK(!LinkFlow::skipSilence(0, 4) && !LinkFlow::skipSilence(1, 4));
+        CHECK(!LinkFlow::skipSilence(5, 1) && LinkFlow::skipSilence(2, 2));
     }
     using Pool = MacHidAsyncReports<4, 142>;
     auto pool = std::make_unique<Pool>();

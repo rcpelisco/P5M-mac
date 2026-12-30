@@ -355,6 +355,9 @@ class Settings : public QObject
 
 		int GetMacBluetoothHaptics() const			{ return settings.value("settings/mac_bt_haptics", 0).toInt(); }
 		void SetMacBluetoothHaptics(int mode)		{ settings.setValue("settings/mac_bt_haptics", mode); }
+		// P5M (macOS): raw track without the controller's low-pass filter
+		bool GetMacBluetoothHapticsFullDetail() const	{ return settings.value("settings/mac_bt_haptics_full_detail", false).toBool(); }
+		void SetMacBluetoothHapticsFullDetail(bool full_detail)	{ settings.setValue("settings/mac_bt_haptics_full_detail", full_detail); }
 
 		ChiakiVideoResolutionPreset GetResolutionLocalPS4() const;
 		ChiakiVideoResolutionPreset GetResolutionRemotePS4() const;

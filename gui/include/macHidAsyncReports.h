@@ -18,6 +18,7 @@ public:
         bool busy = false;
     };
     std::array<Slot, Count> slots{};
+    std::size_t limit = Count; // slots in use at once, at most Count
     unsigned failed = 0, done = 0;
     unsigned failed_in_row = 0; // P5M: para notar o controle que reconectou
     uint64_t sum_ns = 0, peak_ns = 0;
@@ -28,6 +29,8 @@ public:
 
     Slot *acquire(uint64_t now)
     {
+        if(inFlight() >= limit)
+            return nullptr;
         for(auto &slot : slots)
             if(!slot.busy) {
                 slot.busy = true;
@@ -45,7 +48,7 @@ public:
     template<class Clock, class Pump>
     bool waitForSlot(uint64_t deadline, Clock now, Pump pump)
     {
-        while(inFlight() >= Count) {
+        while(inFlight() >= limit) {
             const auto t = now();
             if(t >= deadline || !pump(deadline - t))
                 return false;

@@ -109,6 +109,7 @@ class SdeckHapticsWorker;
 		bool auto_regist;
 		float haptic_override;
 		int mac_bt_haptics;
+		bool mac_bt_haptics_full_detail;
 		ChiakiDisableAudioVideo audio_video_disabled;
 		RumbleHapticsIntensity rumble_haptics_intensity;
 		bool buttons_by_pos;
@@ -203,6 +204,13 @@ class StreamSession : public QObject
 		float rumble_multiplier;
 		int ps5_rumble_intensity;
 		int ps5_trigger_intensity;
+		// P5M: the effects in force (GUI thread), for a controller that
+		// reconnects; the game only sends them again when they change.
+		struct {
+			bool valid = false;
+			uint8_t type_left = 0, type_right = 0;
+			uint8_t left[10] = {}, right[10] = {};
+		} trigger_effects;
 		uint8_t led_color[3];
 		uint8_t led_brightness; // P5M: do console, 0 = 100%, 1 = 50%, 2 = 25%
 		void ScaledLedColor(uint8_t out[3]) const;
@@ -323,6 +331,7 @@ class StreamSession : public QObject
 		std::unique_ptr<MacBluetoothHaptics> bt_haptics;
 		std::atomic<MacBluetoothHaptics *> bt_haptics_live { nullptr };
 		int mac_bt_haptics = 0;
+		bool mac_bt_haptics_full_detail = false;
 		void StartBluetoothHaptics();
 #endif
 		SDL_AudioCVT haptics_cvt;

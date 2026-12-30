@@ -156,6 +156,17 @@ void QmlSettings::setCheckUpdates(bool check)
     emit checkUpdatesChanged();
 }
 
+bool QmlSettings::macBluetoothHapticsFullDetail() const
+{
+    return settings->GetMacBluetoothHapticsFullDetail();
+}
+
+void QmlSettings::setMacBluetoothHapticsFullDetail(bool full_detail)
+{
+    settings->SetMacBluetoothHapticsFullDetail(full_detail);
+    emit macBluetoothHapticsFullDetailChanged();
+}
+
 int QmlSettings::macBluetoothHaptics() const
 {
     return settings->GetMacBluetoothHaptics();
@@ -2047,6 +2058,7 @@ void QmlSettings::refreshAllKeys()
     emit vSyncEnabledChanged();
     emit hapticOverrideChanged();
     emit macBluetoothHapticsChanged();
+    emit macBluetoothHapticsFullDetailChanged();
     emit checkUpdatesChanged();
     emit turnOffControllersChanged();
     emit hdrOutputChanged();
