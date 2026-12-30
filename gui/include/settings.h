@@ -347,6 +347,9 @@ class Settings : public QObject
 		// P5M: turn Bluetooth DualSense controllers off when a session ends
 		bool GetTurnOffControllers() const			{ return settings.value("settings/turn_off_controllers", false).toBool(); }
 		void SetTurnOffControllers(bool off)		{ settings.setValue("settings/turn_off_controllers", off); }
+		// P5M: Game Mode has been seen on, so this macOS does report it
+		bool GetGameModeSeen() const			{ return settings.value("settings/game_mode_seen", false).toBool(); }
+		void SetGameModeSeen(bool seen)			{ settings.setValue("settings/game_mode_seen", seen); }
 		// P5M: update check against the public GitHub releases
 		bool GetCheckUpdates() const				{ return settings.value("settings/check_updates", true).toBool(); }
 		void SetCheckUpdates(bool check)			{ settings.setValue("settings/check_updates", check); }

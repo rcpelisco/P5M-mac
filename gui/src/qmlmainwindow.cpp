@@ -3546,6 +3546,25 @@ void QmlMainWindow::setStreamMaxFPS(unsigned int max_fps)
     source_frame_interval_ms = interval_ms;
 }
 
+#if defined(Q_OS_MACOS)
+void QmlMainWindow::updateGameModeNotice()
+{
+    const bool on = session && macGameModeOn();
+    if (session && game_mode_logged != int(on))
+        qCInfo(chiakiGui) << "[game-mode]" << (on ? "on" : "off");
+    game_mode_logged = session ? int(on) : -1;
+    const bool seen = game_mode.seenOn();
+    const bool notice = game_mode.update(on, session && session->HasBluetoothHaptics(),
+        isActive(), chiaki_time_now_monotonic_ms());
+    if (!seen && game_mode.seenOn())
+        settings->SetGameModeSeen(true);
+    if (notice != game_mode_notice) {
+        game_mode_notice = notice;
+        emit gameModeNoticeChanged();
+    }
+}
+#endif
+
 void QmlMainWindow::resetPlaceboQueue()
 {
     if (bypass_frame_queue) {
@@ -5269,6 +5288,9 @@ renderer_backend_ready:
 
     backend = new QmlBackend(settings, this);
     stats_overlay_widget = new StatsOverlayWidget(this, backend);
+#if defined(Q_OS_MACOS)
+    game_mode.setSeenOn(settings->GetGameModeSeen());
+#endif
     connect(backend, &QmlBackend::sessionChanged, this, [this, exit_app_on_stream_exit](StreamSession *s) {
         const bool preserve_startup_warmup = s && startup_warmup_preserve_next_session_change;
         startup_warmup_preserve_next_session_change = false;
@@ -5283,12 +5305,18 @@ renderer_backend_ready:
             connect(hidden_pause_poll, &QTimer::timeout, this, [this]() {
                 if (session)
                     session->SetStreamWindowVisible(macWindowCanBeSeen(this));
+#if defined(Q_OS_MACOS)
+                updateGameModeNotice();
+#endif
             });
         }
         if (s)
             hidden_pause_poll->start();
         else
             hidden_pause_poll->stop();
+#if defined(Q_OS_MACOS)
+        updateGameModeNotice();
+#endif
         startup_video_visible_generation.fetchAndAddRelaxed(1);
         grab_input = 0;
         if (session)

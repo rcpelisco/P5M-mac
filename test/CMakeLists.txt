@@ -124,6 +124,12 @@ if(APPLE AND CHIAKI_ENABLE_GUI)
     target_compile_features(p5m-display-pacing PRIVATE cxx_std_17)
     target_compile_options(p5m-display-pacing PRIVATE -UNDEBUG)
     add_test(NAME mac-display-pacing COMMAND p5m-display-pacing)
+
+    add_executable(p5m-game-mode test_p5m_game_mode.cpp)
+    target_include_directories(p5m-game-mode PRIVATE ../gui/include)
+    target_compile_features(p5m-game-mode PRIVATE cxx_std_17)
+    target_compile_options(p5m-game-mode PRIVATE -UNDEBUG)
+    add_test(NAME mac-game-mode COMMAND p5m-game-mode)
 endif()
 
 if(APPLE AND CHIAKI_ENABLE_GUI)

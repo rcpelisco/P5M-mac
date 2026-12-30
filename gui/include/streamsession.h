@@ -426,6 +426,9 @@ class StreamSession : public QObject
 		QString GetAudioOutputStatus() const { return audio_output_status; }
 		void SetAudioVolume(int volume) { audio_volume.store(qBound(0, volume, SDL_MIX_MAXVOLUME), std::memory_order_relaxed); }
 		bool GetCantDisplay()	{ return cant_display; }
+#ifdef Q_OS_MACOS
+		bool HasBluetoothHaptics() const { return bt_haptics_live.load() != nullptr; }
+#endif
 		ChiakiErrorCode ConnectPsnConnection(QString duid, bool ps5);
 		void CancelPsnConnection(bool stop_thread);
 

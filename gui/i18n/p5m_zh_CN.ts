@@ -5007,6 +5007,10 @@ To re-enable change Audio/Video to Audio and Video Enabled in the General tab of
         <source>OK</source>
         <translation>好</translation>
     </message>
+    <message>
+        <source>Game Mode is off, so controller vibration may lag. Keep P5M in full screen and in front.</source>
+        <translation>游戏模式已关闭，手柄振动可能会延迟。请让 P5M 保持全屏并处于最前面。</translation>
+    </message>
 </context>
 <context>
     <name>SystemDiagnosticsDialog</name>
