@@ -425,6 +425,16 @@
         <source>Every option, for tinkering: frame rate, codec and HDR, bitrate, window, renderer, audio, keyboard, profiles...</source>
         <translation>सभी विकल्प, प्रयोग के लिए: फ़्रेम रेट, कोडेक और HDR, बिटरेट, विंडो, रेंडरर, ऑडियो, कीबोर्ड, प्रोफ़ाइल...</translation>
     </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Match display refresh rate</source>
+        <translation>डिस्प्ले की रिफ़्रेश दर मिलाएँ</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>While you play, sets a fixed-refresh display to a rate that fits the stream, such as 60 Hz instead of 75 Hz, so motion stays even. The display may go black for a moment. Your usual rate returns when the session ends. Changes apply to the next session.</source>
+        <translation>खेलते समय, स्थिर रिफ़्रेश दर वाले डिस्प्ले को स्ट्रीम से मेल खाने वाली दर पर रखता है, जैसे 75 Hz की जगह 60 Hz, ताकि गति एक समान रहे। डिस्प्ले एक पल के लिए काला हो सकता है। सत्र ख़त्म होने पर आपकी सामान्य दर लौट आती है। बदलाव अगले सत्र से लागू होते हैं।</translation>
+    </message>
 </context>
 <context>
     <name>ConfirmDialog</name>

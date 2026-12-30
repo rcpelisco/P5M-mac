@@ -145,6 +145,17 @@ void QmlSettings::setTurnOffControllers(bool off)
     emit turnOffControllersChanged();
 }
 
+bool QmlSettings::matchDisplayRefresh() const
+{
+    return settings->GetMatchDisplayRefresh();
+}
+
+void QmlSettings::setMatchDisplayRefresh(bool match)
+{
+    settings->SetMatchDisplayRefresh(match);
+    emit matchDisplayRefreshChanged();
+}
+
 bool QmlSettings::checkUpdates() const
 {
     return settings->GetCheckUpdates();
@@ -2049,6 +2060,7 @@ void QmlSettings::refreshAllKeys()
     emit macBluetoothHapticsChanged();
     emit checkUpdatesChanged();
     emit turnOffControllersChanged();
+    emit matchDisplayRefreshChanged();
     emit hdrOutputChanged();
     emit rumbleHapticsIntensityChanged();
     emit buttonsByPositionChanged();

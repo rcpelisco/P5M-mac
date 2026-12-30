@@ -58,6 +58,12 @@ DialogView {
                   if (Chiaki.window.runtimeRendererBackend === 1 && Chiaki.settings.restartApplication())
                       Qt.quit();
               } },
+            { kind: "choice", label: qsTr("Match display refresh rate"),
+              hint: qsTr("While you play, sets a fixed-refresh display to a rate that fits the stream, such as 60 Hz instead of 75 Hz, so motion stays even. The display may go black for a moment. Your usual rate returns when the session ends. Changes apply to the next session."),
+              shown: () => Qt.platform.os === "osx",
+              options: [qsTr("Off"), qsTr("On")],
+              get: () => Chiaki.settings.matchDisplayRefresh ? 1 : 0,
+              set: (i) => Chiaki.settings.matchDisplayRefresh = i === 1 },
             { kind: "choice", label: qsTr("HDR (experimental)"),
               hint: qsTr("Experimental, not tested yet. Uses the display's available extended brightness. Displays without extra headroom use SDR tone mapping. On also asks the PS5 for HDR (H265 HDR codec). Menus keep their look, so nothing switches between menu and game. Latency: while a scene uses the extra brightness, macOS composes the screen, adding 20 to 35 ms (measured on a MacBook Air). Leave it off for the lowest latency."),
               shown: () => Qt.platform.os === "osx" && Chiaki.settings.rendererBackend === 2,

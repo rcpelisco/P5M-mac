@@ -245,6 +245,10 @@ private:
                                  qint64 present_submit_interval_us);
     void drainDeferredSwaps();
     void setStreamMaxFPS(unsigned int max_fps);
+#if defined(Q_OS_MACOS)
+    // P5M: puts the screen on a rate that fits the stream, or back.
+    void matchDisplayToStream();
+#endif
     void createSwapchain();
     void destroySwapchain();
     void resizeSwapchain();

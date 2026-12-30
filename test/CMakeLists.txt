@@ -124,6 +124,12 @@ if(APPLE AND CHIAKI_ENABLE_GUI)
     target_compile_features(p5m-display-pacing PRIVATE cxx_std_17)
     target_compile_options(p5m-display-pacing PRIVATE -UNDEBUG)
     add_test(NAME mac-display-pacing COMMAND p5m-display-pacing)
+
+    add_executable(p5m-refresh-match test_p5m_refresh_match.cpp)
+    target_include_directories(p5m-refresh-match PRIVATE ../gui/include)
+    target_compile_features(p5m-refresh-match PRIVATE cxx_std_17)
+    target_compile_options(p5m-refresh-match PRIVATE -UNDEBUG)
+    add_test(NAME mac-refresh-match COMMAND p5m-refresh-match)
 endif()
 
 if(APPLE AND CHIAKI_ENABLE_GUI)

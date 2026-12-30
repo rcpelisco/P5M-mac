@@ -90,6 +90,9 @@ if(APPLE)
 		src/macControllerPower.mm
 		include/macStreamActivity.h
 		src/macStreamActivity.mm
+		include/macDisplayMode.h
+		include/macRefreshMatch.h
+		src/macDisplayMode.mm
 		include/macDualSenseBluetooth.h
 		src/macDualSenseBluetooth.mm
 		src/macDualSenseCoreHaptics.mm

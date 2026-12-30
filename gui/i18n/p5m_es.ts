@@ -425,6 +425,16 @@
         <source>Every option, for tinkering: frame rate, codec and HDR, bitrate, window, renderer, audio, keyboard, profiles...</source>
         <translation>Todas las opciones, para experimentar: frecuencia de fotogramas, códec y HDR, bitrate, ventana, renderizador, audio, teclado, perfiles...</translation>
     </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Match display refresh rate</source>
+        <translation>Ajustar la frecuencia de la pantalla</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>While you play, sets a fixed-refresh display to a rate that fits the stream, such as 60 Hz instead of 75 Hz, so motion stays even. The display may go black for a moment. Your usual rate returns when the session ends. Changes apply to the next session.</source>
+        <translation>Mientras juegas, pone una pantalla de frecuencia fija en una frecuencia que encaja con la transmisión, como 60 Hz en lugar de 75 Hz, para que el movimiento sea uniforme. La pantalla puede quedar en negro un momento. Tu frecuencia habitual vuelve al terminar la sesión. Los cambios se aplican a la próxima sesión.</translation>
+    </message>
 </context>
 <context>
     <name>ConfirmDialog</name>
