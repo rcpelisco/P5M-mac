@@ -2,6 +2,7 @@
 
 #include "streamsession.h"
 #include "settings.h"
+#include "macGameMode.h"
 #ifdef P5M_DEV_BUILD
 #include <QFileSystemWatcher>
 #endif
@@ -69,6 +70,7 @@ class QmlMainWindow : public QWindow
     Q_PROPERTY(VideoMode videoMode READ videoMode WRITE setVideoMode NOTIFY videoModeChanged)
     Q_PROPERTY(float ZoomFactor READ zoomFactor WRITE setZoomFactor NOTIFY zoomFactorChanged)
     Q_PROPERTY(VideoPreset videoPreset READ videoPreset WRITE setVideoPreset NOTIFY videoPresetChanged)
+    Q_PROPERTY(bool gameModeNotice READ gameModeNotice NOTIFY gameModeNoticeChanged)
     Q_PROPERTY(bool directStream READ directStream NOTIFY directStreamChanged)
     Q_PROPERTY(int runtimeRendererBackend READ runtimeRendererBackend CONSTANT)
     Q_PROPERTY(bool fullscreen READ isFullscreen NOTIFY fullscreenChanged)
@@ -121,6 +123,7 @@ public:
 
     bool hasVideo() const;
     int droppedFrames() const;
+    bool gameModeNotice() const { return game_mode_notice; }
     QString liveStatsText() const { return live_stats_text; }
     void setLiveStatsText(const QString &text) { if (text != live_stats_text) { live_stats_text = text; emit liveStatsTextChanged(); } }
     void increaseDroppedFrames();
@@ -194,6 +197,7 @@ signals:
     void hiddenTopChanged();
     void hasVideoChanged();
     void droppedFramesChanged();
+    void gameModeNoticeChanged();
     void liveStatsTextChanged();
     void keepVideoChanged();
     void videoModeChanged();
@@ -251,6 +255,7 @@ private:
 #if defined(Q_OS_MACOS)
     // P5M: puts the screen on a rate that fits the stream, or back.
     void matchDisplayToStream();
+    void updateGameModeNotice();
 #endif
     void createSwapchain();
     void destroySwapchain();
@@ -347,6 +352,11 @@ private:
 
     QmlBackend *backend = {};
     StreamSession *session = {};
+#if defined(Q_OS_MACOS)
+    p5m::GameModeNotice game_mode;
+    int game_mode_logged = -1;
+#endif
+    bool game_mode_notice = false; // P5M: Game Mode is off and slowing the haptics
     QTimer *hidden_pause_poll = nullptr; // P5M: pause the video while the window cannot be seen
     AVBufferRef *vulkan_hw_dev_ctx = nullptr;
     std::atomic<double> queue_depth_average{0.0};

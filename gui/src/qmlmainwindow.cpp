@@ -3630,6 +3630,25 @@ void QmlMainWindow::matchDisplayToStream()
 }
 #endif
 
+#if defined(Q_OS_MACOS)
+void QmlMainWindow::updateGameModeNotice()
+{
+    const bool on = session && macGameModeOn();
+    if (session && game_mode_logged != int(on))
+        qCInfo(chiakiGui) << "[game-mode]" << (on ? "on" : "off");
+    game_mode_logged = session ? int(on) : -1;
+    const bool seen = game_mode.seenOn();
+    const bool notice = game_mode.update(on, session && session->HasBluetoothHaptics(),
+        isActive(), chiaki_time_now_monotonic_ms());
+    if (!seen && game_mode.seenOn())
+        settings->SetGameModeSeen(true);
+    if (notice != game_mode_notice) {
+        game_mode_notice = notice;
+        emit gameModeNoticeChanged();
+    }
+}
+#endif
+
 void QmlMainWindow::resetPlaceboQueue()
 {
     if (bypass_frame_queue) {
@@ -5356,6 +5375,7 @@ renderer_backend_ready:
 #if defined(Q_OS_MACOS)
     // Queued: AppKit updates the window's screen before we ask for it.
     connect(this, &QWindow::screenChanged, this, &QmlMainWindow::matchDisplayToStream, Qt::QueuedConnection);
+    game_mode.setSeenOn(settings->GetGameModeSeen());
 #endif
     connect(backend, &QmlBackend::sessionChanged, this, [this, exit_app_on_stream_exit](StreamSession *s) {
         const bool preserve_startup_warmup = s && startup_warmup_preserve_next_session_change;
@@ -5371,6 +5391,9 @@ renderer_backend_ready:
             connect(hidden_pause_poll, &QTimer::timeout, this, [this]() {
                 if (session)
                     session->SetStreamWindowVisible(macWindowCanBeSeen(this));
+#if defined(Q_OS_MACOS)
+                updateGameModeNotice();
+#endif
             });
         }
         if (s)
@@ -5380,6 +5403,7 @@ renderer_backend_ready:
 #if defined(Q_OS_MACOS)
         // P5M: before the first frame, so the renderer starts at the new rate.
         matchDisplayToStream();
+        updateGameModeNotice();
 #endif
         startup_video_visible_generation.fetchAndAddRelaxed(1);
         grab_input = 0;

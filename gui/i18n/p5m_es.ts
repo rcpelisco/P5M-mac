@@ -5037,6 +5037,10 @@ Para volver a activarlo, cambia Audio/Video a Audio y video activados en la pest
         <source>OK</source>
         <translation>OK</translation>
     </message>
+    <message>
+        <source>Game Mode is off, so controller vibration may lag. Keep P5M in full screen and in front.</source>
+        <translation>El Modo Juego está desactivado y la vibración del mando puede llegar tarde. Mantén P5M en pantalla completa y en primer plano.</translation>
+    </message>
 </context>
 <context>
     <name>SystemDiagnosticsDialog</name>

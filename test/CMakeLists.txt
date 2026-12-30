@@ -130,6 +130,12 @@ if(APPLE AND CHIAKI_ENABLE_GUI)
     target_compile_features(p5m-refresh-match PRIVATE cxx_std_17)
     target_compile_options(p5m-refresh-match PRIVATE -UNDEBUG)
     add_test(NAME mac-refresh-match COMMAND p5m-refresh-match)
+
+    add_executable(p5m-game-mode test_p5m_game_mode.cpp)
+    target_include_directories(p5m-game-mode PRIVATE ../gui/include)
+    target_compile_features(p5m-game-mode PRIVATE cxx_std_17)
+    target_compile_options(p5m-game-mode PRIVATE -UNDEBUG)
+    add_test(NAME mac-game-mode COMMAND p5m-game-mode)
 endif()
 
 if(APPLE AND CHIAKI_ENABLE_GUI)

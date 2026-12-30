@@ -90,6 +90,8 @@ if(APPLE)
 		src/macControllerPower.mm
 		include/macStreamActivity.h
 		src/macStreamActivity.mm
+		include/macGameMode.h
+		src/macGameMode.cpp
 		include/macDisplayMode.h
 		include/macRefreshMatch.h
 		src/macDisplayMode.mm

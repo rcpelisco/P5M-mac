@@ -318,6 +318,32 @@ Item {
         }
     }
 
+    // P5M: without Game Mode macOS serves the controller about half as often,
+    // and the haptics arrive late.
+    Rectangle {
+        visible: opacity
+        opacity: Chiaki.window.gameModeNotice && !sessionLoading && !sessionError && !(menuController.open || menuController.closing) ? 1.0 : 0.0
+        anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 24 }
+        width: Math.min(gameModeLabel.implicitWidth + 32, parent.width - 48)
+        height: gameModeLabel.implicitHeight + 20
+        radius: 10
+        color: "#b3000000"
+        z: 50
+
+        Behavior on opacity { NumberAnimation { duration: 250 } }
+
+        Label {
+            id: gameModeLabel
+            anchors.centerIn: parent
+            width: Math.min(implicitWidth, parent.width - 32)
+            text: qsTr("Game Mode is off, so controller vibration may lag. Keep P5M in full screen and in front.")
+            color: Theme.warning
+            font.pixelSize: Theme.bodySize
+            wrapMode: Text.WordWrap
+            horizontalAlignment: Text.AlignHCenter
+        }
+    }
+
     Component {
         id: streamStatsContent
         Item {

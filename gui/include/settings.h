@@ -351,6 +351,9 @@ class Settings : public QObject
 		// that is a multiple of the stream's (75 Hz -> 60 Hz)
 		bool GetMatchDisplayRefresh() const		{ return settings.value("settings/match_display_refresh", true).toBool(); }
 		void SetMatchDisplayRefresh(bool match)	{ settings.setValue("settings/match_display_refresh", match); }
+		// P5M: Game Mode has been seen on, so this macOS does report it
+		bool GetGameModeSeen() const			{ return settings.value("settings/game_mode_seen", false).toBool(); }
+		void SetGameModeSeen(bool seen)			{ settings.setValue("settings/game_mode_seen", seen); }
 		// P5M: update check against the public GitHub releases
 		bool GetCheckUpdates() const				{ return settings.value("settings/check_updates", true).toBool(); }
 		void SetCheckUpdates(bool check)			{ settings.setValue("settings/check_updates", check); }

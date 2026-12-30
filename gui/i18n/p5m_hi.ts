@@ -5037,6 +5037,10 @@ To re-enable change Audio/Video to Audio and Video Enabled in the General tab of
         <source>OK</source>
         <translation>ठीक है</translation>
     </message>
+    <message>
+        <source>Game Mode is off, so controller vibration may lag. Keep P5M in full screen and in front.</source>
+        <translation>गेम मोड बंद है, इसलिए कंट्रोलर का वाइब्रेशन देर से आ सकता है। P5M को फ़ुल स्क्रीन और सबसे आगे रखें।</translation>
+    </message>
 </context>
 <context>
     <name>SystemDiagnosticsDialog</name>
