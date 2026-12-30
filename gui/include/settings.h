@@ -347,6 +347,10 @@ class Settings : public QObject
 		// P5M: turn Bluetooth DualSense controllers off when a session ends
 		bool GetTurnOffControllers() const			{ return settings.value("settings/turn_off_controllers", false).toBool(); }
 		void SetTurnOffControllers(bool off)		{ settings.setValue("settings/turn_off_controllers", off); }
+		// P5M (macOS): while streaming, put a fixed-refresh screen on a rate
+		// that is a multiple of the stream's (75 Hz -> 60 Hz)
+		bool GetMatchDisplayRefresh() const		{ return settings.value("settings/match_display_refresh", true).toBool(); }
+		void SetMatchDisplayRefresh(bool match)	{ settings.setValue("settings/match_display_refresh", match); }
 		// P5M: update check against the public GitHub releases
 		bool GetCheckUpdates() const				{ return settings.value("settings/check_updates", true).toBool(); }
 		void SetCheckUpdates(bool check)			{ settings.setValue("settings/check_updates", check); }

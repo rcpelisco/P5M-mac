@@ -4,6 +4,7 @@
 #if defined(Q_OS_MACOS)
 #include "metalrenderer.h"
 #include "macStreamActivity.h"
+#include "macDisplayMode.h"
 #endif
 #include "chiaki/log.h"
 #include "chiaki/time.h"
@@ -3619,6 +3620,16 @@ void QmlMainWindow::setStreamMaxFPS(unsigned int max_fps)
     source_frame_interval_ms = interval_ms;
 }
 
+#if defined(Q_OS_MACOS)
+void QmlMainWindow::matchDisplayToStream()
+{
+    if (session && settings->GetMatchDisplayRefresh())
+        matchMacDisplayToStream(this, 1000.0 / stream_configured_frame_interval_ms);
+    else
+        restoreMacDisplay();
+}
+#endif
+
 void QmlMainWindow::resetPlaceboQueue()
 {
     if (bypass_frame_queue) {
@@ -5342,6 +5353,10 @@ renderer_backend_ready:
 
     backend = new QmlBackend(settings, this);
     stats_overlay_widget = new StatsOverlayWidget(this, backend);
+#if defined(Q_OS_MACOS)
+    // Queued: AppKit updates the window's screen before we ask for it.
+    connect(this, &QWindow::screenChanged, this, &QmlMainWindow::matchDisplayToStream, Qt::QueuedConnection);
+#endif
     connect(backend, &QmlBackend::sessionChanged, this, [this, exit_app_on_stream_exit](StreamSession *s) {
         const bool preserve_startup_warmup = s && startup_warmup_preserve_next_session_change;
         startup_warmup_preserve_next_session_change = false;
@@ -5362,6 +5377,10 @@ renderer_backend_ready:
             hidden_pause_poll->start();
         else
             hidden_pause_poll->stop();
+#if defined(Q_OS_MACOS)
+        // P5M: before the first frame, so the renderer starts at the new rate.
+        matchDisplayToStream();
+#endif
         startup_video_visible_generation.fetchAndAddRelaxed(1);
         grab_input = 0;
         if (session)

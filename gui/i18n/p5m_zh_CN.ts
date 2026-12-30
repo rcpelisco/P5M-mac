@@ -425,6 +425,16 @@
         <source>Every option, for tinkering: frame rate, codec and HDR, bitrate, window, renderer, audio, keyboard, profiles...</source>
         <translation>所有选项，供调校使用：帧率、编解码器和 HDR、码率、窗口、渲染器、音频、键盘、配置文件…</translation>
     </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Match display refresh rate</source>
+        <translation>匹配显示器刷新率</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>While you play, sets a fixed-refresh display to a rate that fits the stream, such as 60 Hz instead of 75 Hz, so motion stays even. The display may go black for a moment. Your usual rate returns when the session ends. Changes apply to the next session.</source>
+        <translation>游玩时，将固定刷新率的显示器切换到与串流匹配的刷新率（例如用 60 Hz 代替 75 Hz），使画面运动更均匀。显示器可能会短暂黑屏。会话结束后恢复原来的刷新率。更改将在下次会话生效。</translation>
+    </message>
 </context>
 <context>
     <name>ConfirmDialog</name>
