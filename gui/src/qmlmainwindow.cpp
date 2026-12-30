@@ -55,6 +55,8 @@ extern "C" {
 #include <QQuickRenderControl>
 #include <QQuickGraphicsDevice>
 #include <QTimer>
+#include <QDir>
+#include <QFileInfo>
 #include <QWaitCondition>
 #include <QProcess>
 #include <QProcessEnvironment>
@@ -2997,26 +2999,97 @@ void QmlMainWindow::setSettings(Settings *new_settings)
         QGuiApplication::setApplicationDisplayName("chiaki-ng");
     else
         QGuiApplication::setApplicationDisplayName(QString("chiaki-ng:%1").arg(profile));
-    this->setTitle(QGuiApplication::applicationDisplayName());
+    const QString dev_build = QmlBackend::devBuild();
+    this->setTitle(QGuiApplication::applicationDisplayName() + (dev_build.isEmpty() ? QString() : QStringLiteral(" ") + dev_build));
 }
 
-void QmlMainWindow::show()
+bool QmlMainWindow::createRootItem(const QUrl &url)
 {
-    QQmlComponent component(qml_engine, QUrl(QStringLiteral("qrc:/Main.qml")));
+    QQmlComponent component(qml_engine, url);
     if (!component.isReady()) {
         qCCritical(chiakiGui) << "Component not ready\n" << component.errors();
-        QMetaObject::invokeMethod(QGuiApplication::instance(), &QGuiApplication::quit, Qt::QueuedConnection);
-        return;
+        return false;
     }
 
     QVariantMap props;
     props[QStringLiteral("parent")] = QVariant::fromValue(quick_window->contentItem());
     quick_item = qobject_cast<QQuickItem*>(component.createWithInitialProperties(props));
-    if (!quick_item) {
+    if (!quick_item)
         qCCritical(chiakiGui) << "Failed to create root item\n" << component.errors();
+    return quick_item;
+}
+
+#ifdef P5M_DEV_BUILD
+void QmlMainWindow::watchQmlSources()
+{
+    const QString root = QStringLiteral(P5M_QML_DIR);
+    if (qml_watcher || !QFileInfo::exists(root + QStringLiteral("/Main.qml")))
+        return;
+    qml_watcher = new QFileSystemWatcher(this);
+    qml_reload_timer = new QTimer(this);
+    qml_reload_timer->setSingleShot(true);
+    qml_reload_timer->setInterval(250); // editors write in several steps
+    // Many editors save by replacing the file, which drops its watch, so the
+    // whole list is added again every time.
+    const auto watch = [this, root] {
+        QStringList paths;
+        for (const QString &dir : {root, root + QStringLiteral("/controls"), root + QStringLiteral("/p5m")}) {
+            paths << dir;
+            for (const QFileInfo &file : QDir(dir).entryInfoList({QStringLiteral("*.qml"), QStringLiteral("qmldir")}, QDir::Files))
+                paths << file.absoluteFilePath();
+        }
+        const QStringList watched = qml_watcher->files() + qml_watcher->directories();
+        paths.removeIf([&watched](const QString &path) { return watched.contains(path); });
+        if (!paths.isEmpty())
+            qml_watcher->addPaths(paths);
+    };
+    watch();
+    connect(qml_watcher, &QFileSystemWatcher::fileChanged, qml_reload_timer, qOverload<>(&QTimer::start));
+    connect(qml_reload_timer, &QTimer::timeout, this, [this, watch] {
+        watch();
+        reloadQml();
+    });
+}
+
+void QmlMainWindow::reloadQml()
+{
+    const QUrl url = QUrl::fromLocalFile(QStringLiteral(P5M_QML_DIR "/Main.qml"));
+    {
+        // Tried apart first: with a mistake in it, what is on screen stays.
+        QQmlEngine trial;
+        QQmlComponent component(&trial, url);
+        if (!component.isReady()) {
+            qCWarning(chiakiGui) << "[qml-reload] not reloaded:" << component.errorString();
+            return;
+        }
+    }
+    delete quick_item;
+    quick_item = nullptr;
+    // The same engine: the Chiaki singleton can only ever belong to one.
+    qml_engine->clearSingletons();
+    qml_engine->clearComponentCache();
+    // Whatever dialog held the input is gone.
+    grab_input = 0;
+    if (session)
+        session->BlockInput(0);
+    if (!createRootItem(url) && !createRootItem(QUrl(QStringLiteral("qrc:/Main.qml")))) {
         QMetaObject::invokeMethod(QGuiApplication::instance(), &QGuiApplication::quit, Qt::QueuedConnection);
         return;
     }
+    quick_item->setSize(size());
+    qCInfo(chiakiGui) << "[qml-reload] interface reloaded";
+}
+#endif
+
+void QmlMainWindow::show()
+{
+    if (!createRootItem(QUrl(QStringLiteral("qrc:/Main.qml")))) {
+        QMetaObject::invokeMethod(QGuiApplication::instance(), &QGuiApplication::quit, Qt::QueuedConnection);
+        return;
+    }
+#ifdef P5M_DEV_BUILD
+    watchQmlSources();
+#endif
     if (!pending_renderer_fallback_reason.isEmpty()) {
         const QString reason = pending_renderer_fallback_reason;
         pending_renderer_fallback_reason.clear();
@@ -6152,7 +6225,7 @@ void QmlMainWindow::createSwapchain()
 #elif defined(Q_OS_MACOS)
     VkMetalSurfaceCreateInfoEXT surfaceInfo = {};
     surfaceInfo.sType = VK_STRUCTURE_TYPE_METAL_SURFACE_CREATE_INFO_EXT;
-    surfaceInfo.pLayer = static_cast<const CAMetalLayer*>(reinterpret_cast<void*(*)(id, SEL)>(objc_msgSend)(reinterpret_cast<id>(winId()), sel_registerName("layer")));
+    surfaceInfo.pLayer = static_cast<CAMetalLayer*>(reinterpret_cast<void*(*)(id, SEL)>(objc_msgSend)(reinterpret_cast<id>(winId()), sel_registerName("layer")));
     err = vk_funcs.vkCreateMetalSurfaceEXT(placebo_vk_inst->instance, &surfaceInfo, nullptr, &surface);
 #elif defined(Q_OS_WIN)
     VkWin32SurfaceCreateInfoKHR surfaceInfo = {};
@@ -6986,7 +7059,8 @@ void QmlMainWindow::render()
     int queue_depth_before_update = -1;
     struct pl_frame direct_render_frame = {};
     const struct pl_frame *direct_frames[] = { &direct_render_frame };
-    const float direct_timestamps[] = { 0.0f };
+    // float before libplacebo 7.387, double since
+    const std::remove_cv_t<std::remove_pointer_t<decltype(pl_frame_mix::timestamps)>> direct_timestamps[] = { 0 };
     if (bypass_frame_queue) {
         AVFrame *incoming = nullptr;
         bool reset_direct_frame = false;

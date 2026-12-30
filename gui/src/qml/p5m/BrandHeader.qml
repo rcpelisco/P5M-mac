@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 
+import org.streetpea.chiaking
+
 // "P5M | Screen name", as on every P5M screen.
 RowLayout {
     property alias screen: screenLabel.text
@@ -23,5 +25,12 @@ RowLayout {
         color: Theme.textSecondary
         font.pixelSize: Theme.brandSize * 0.75
         font.weight: Font.Light
+    }
+    // Development builds only: tells them apart from an installed P5M.
+    Text {
+        visible: Chiaki.devBuild !== ""
+        text: Chiaki.devBuild
+        color: Theme.warning
+        font.pixelSize: Theme.brandSize * 0.5
     }
 }

@@ -123,7 +123,15 @@ if(APPLE)
     find_program(P5M_XCRUN xcrun REQUIRED)
     execute_process(COMMAND "${P5M_XCRUN}" --sdk macosx --show-sdk-path
         OUTPUT_VARIABLE P5M_MAC_SDK OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
-    execute_process(COMMAND xcodebuild -version OUTPUT_VARIABLE P5M_XCODE_VERSION COMMAND_ERROR_IS_FATAL ANY)
+    # Only full Xcode has the App Intents metadata tool. With just the Command
+    # Line Tools the app still builds, without its Shortcuts/Siri actions.
+    execute_process(COMMAND "${P5M_XCRUN}" --find appintentsmetadataprocessor
+        RESULT_VARIABLE P5M_APPINTENTS_RESULT OUTPUT_QUIET ERROR_QUIET)
+    if(P5M_APPINTENTS_RESULT EQUAL 0)
+        execute_process(COMMAND xcodebuild -version OUTPUT_VARIABLE P5M_XCODE_VERSION COMMAND_ERROR_IS_FATAL ANY)
+    else()
+        message(WARNING "Xcode not found: building without Shortcuts/Siri actions (App Intents metadata)")
+    endif()
     string(REGEX MATCH "Build version ([^\n]+)" P5M_XCODE_BUILD_MATCH "${P5M_XCODE_VERSION}")
     set(P5M_XCODE_BUILD "${CMAKE_MATCH_1}")
     execute_process(COMMAND "${P5M_XCRUN}" --find swiftc OUTPUT_VARIABLE P5M_SWIFTC OUTPUT_STRIP_TRAILING_WHITESPACE)
@@ -163,6 +171,9 @@ if(APPLE)
     add_custom_command(TARGET chiaki POST_BUILD
         COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_BUNDLE_DIR:chiaki>/Contents/Frameworks"
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${P5M_SWIFT_LIBRARY}" "$<TARGET_BUNDLE_DIR:chiaki>/Contents/Frameworks/"
+        VERBATIM)
+    if(P5M_APPINTENTS_RESULT EQUAL 0)
+        add_custom_command(TARGET chiaki POST_BUILD
         COMMAND "${P5M_XCRUN}" appintentsmetadataprocessor
             --output "$<TARGET_BUNDLE_DIR:chiaki>/Contents/Resources"
             --toolchain-dir "${P5M_TOOLCHAIN}" --module-name P5MSystemIntegration
@@ -172,6 +183,7 @@ if(APPLE)
             --source-file-list "${P5M_BRIDGE_DIR}/sources.txt"
             --swift-const-vals-list "${P5M_BRIDGE_DIR}/constvalues.txt"
         VERBATIM)
+    endif()
 endif()
 
 
@@ -239,6 +251,10 @@ if(APPLE)
     set(P5M_BUNDLE_ID "io.github.beecrepaldi-afk.p5m.mac")
     set(P5M_BUNDLE_VERSION "0.1.0")
     target_compile_definitions(chiaki PRIVATE P5M_MAC_VERSION="${P5M_MAC_VERSION}")
+    option(P5M_DEV_BUILD "Show in the app that this is a development build, and when it was built" OFF)
+    if(P5M_DEV_BUILD)
+        target_compile_definitions(chiaki PRIVATE P5M_DEV_BUILD P5M_QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/src/qml")
+    endif()
 else()
     set(P5M_BUNDLE_NAME "chiaki-ng")
     set(P5M_BUNDLE_ID "org.streetpea.chiaking")

@@ -82,6 +82,7 @@ class QmlBackend : public QObject
     Q_OBJECT
     Q_PROPERTY(QmlMainWindow* window READ qmlWindow CONSTANT)
     Q_PROPERTY(QmlSettings* settings READ qmlSettings CONSTANT)
+    Q_PROPERTY(QString devBuild READ devBuild CONSTANT)
     Q_PROPERTY(StreamSession* session READ qmlSession NOTIFY sessionChanged)
     Q_PROPERTY(QList<QmlController*> controllers READ qmlControllers NOTIFY controllersChanged)
     Q_PROPERTY(bool discoveryEnabled READ discoveryEnabled WRITE setDiscoveryEnabled NOTIFY discoveryEnabledChanged)
@@ -108,6 +109,8 @@ public:
     QString sessionExplanation() const { return system_session_explanation; }
     bool systemExplanationBusy() const { return system_explanation_busy; }
     bool hasSessionSummary() const { return !system_session_metrics.isEmpty(); }
+    // P5M: "dev · Dec 30, 08:06" on a development build, empty on a release.
+    static QString devBuild();
     Q_INVOKABLE void refreshSystemModelStatus();
     Q_INVOKABLE void explainLastSession();
     Q_INVOKABLE void setSystemDiagnosticContext(bool visible);

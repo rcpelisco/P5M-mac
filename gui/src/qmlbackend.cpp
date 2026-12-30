@@ -2,6 +2,10 @@
 #include "sessionlog.h"
 #include "logsanitizer.h"
 #include "macSystemConsoleIdentity.h"
+#include <QFileInfo>
+#include <QLocale>
+#include <QCoreApplication>
+#include <QDateTime>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QCryptographicHash>
@@ -514,6 +518,18 @@ QmlBackend::QmlBackend(Settings *settings, QmlMainWindow *window)
 #ifdef P5M_MAC_VERSION
     // A few seconds after launch, off the start-up path.
     QTimer::singleShot(4000, this, &QmlBackend::checkForUpdates);
+#endif
+}
+
+QString QmlBackend::devBuild()
+{
+#ifdef P5M_DEV_BUILD
+    // The executable's own date: when it was linked, whatever was recompiled.
+    // Read once, at the start: a build while this copy runs replaces the file.
+    static const QDateTime built = QFileInfo(QCoreApplication::applicationFilePath()).lastModified();
+    return QStringLiteral("dev · ") + QLocale().toString(built, QStringLiteral("MMM d, HH:mm"));
+#else
+    return QString();
 #endif
 }
 
