@@ -347,6 +347,9 @@ class Settings : public QObject
 		// P5M: turn Bluetooth DualSense controllers off when a session ends
 		bool GetTurnOffControllers() const			{ return settings.value("settings/turn_off_controllers", false).toBool(); }
 		void SetTurnOffControllers(bool off)		{ settings.setValue("settings/turn_off_controllers", off); }
+		// P5M: holding Create (share) also puts the picture on the clipboard
+		bool GetCopyPicture() const				{ return settings.value("settings/copy_picture", true).toBool(); }
+		void SetCopyPicture(bool copy)			{ settings.setValue("settings/copy_picture", copy); }
 		// P5M: update check against the public GitHub releases
 		bool GetCheckUpdates() const				{ return settings.value("settings/check_updates", true).toBool(); }
 		void SetCheckUpdates(bool check)			{ settings.setValue("settings/check_updates", check); }

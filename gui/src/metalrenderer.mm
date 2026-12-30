@@ -2601,6 +2601,60 @@ bool MetalRenderer::hasVideoFrame() const
 	return d->video != nullptr;
 }
 
+bool MetalRenderer::takePicture(std::function<void(std::vector<uint8_t>, int, int)> done)
+{
+	std::shared_ptr<VideoFrame> video;
+	{
+		std::lock_guard<std::mutex> lock(d->state_mutex);
+		video = d->video;
+	}
+	// A predicted picture is a guess: take the real one it came from.
+	if (video && video->gen_src)
+		video = video->gen_src;
+	if (!video || !video->tex[0] || video->width <= 0 || video->height <= 0)
+		return false;
+	const int width = video->width, height = video->height;
+	const NSUInteger row = NSUInteger(width) * 4;
+	MTLTextureDescriptor *desc = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm
+		width:NSUInteger(width) height:NSUInteger(height) mipmapped:NO];
+	desc.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
+	desc.storageMode = MTLStorageModeShared;
+	id<MTLTexture> target = [d->device newTextureWithDescriptor:desc];
+	id<MTLCommandBuffer> cmd = [d->queue commandBuffer];
+	if (!target || !cmd)
+		return false;
+	MTLRenderPassDescriptor *pass = [MTLRenderPassDescriptor renderPassDescriptor];
+	pass.colorAttachments[0].texture = target;
+	pass.colorAttachments[0].loadAction = MTLLoadActionDontCare;
+	pass.colorAttachments[0].storeAction = MTLStoreActionStore;
+	id<MTLRenderCommandEncoder> enc = [cmd renderCommandEncoderWithDescriptor:pass];
+	QuadParams quad = { { -1, 1, 1, -1 }, { 0, 0, 1, 1 } };
+	VideoParams params = video->params;
+	params.dither = 0;
+	params.output = 0;
+	params.output_peak = 1;
+	[enc setVertexBytes:&quad length:sizeof(quad) atIndex:0];
+	d->bindVideo(enc, *video, params, false);
+	[enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:4];
+	[enc endEncoding];
+	[cmd addCompletedHandler:^(id<MTLCommandBuffer> finished) {
+		(void)video; // the decoder's surface, until the GPU has read it
+		const bool ok = !finished.error;
+		// Off Metal's own thread, which the stream's frames also go through.
+		dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+			std::vector<uint8_t> pixels;
+			if (ok) {
+				pixels.resize(row * NSUInteger(height));
+				[target getBytes:pixels.data() bytesPerRow:row
+					fromRegion:MTLRegionMake2D(0, 0, NSUInteger(width), NSUInteger(height)) mipmapLevel:0];
+			}
+			done(std::move(pixels), width, height);
+		});
+	}];
+	[cmd commit];
+	return true;
+}
+
 bool MetalRenderer::render(bool draw_video, bool draw_overlay, Fit fit, float zoom_factor)
 {
 	bool use_link;

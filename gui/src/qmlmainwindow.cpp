@@ -4,6 +4,7 @@
 #if defined(Q_OS_MACOS)
 #include "metalrenderer.h"
 #include "macStreamActivity.h"
+#include "macPicture.h"
 #endif
 #include "chiaki/log.h"
 #include "chiaki/time.h"
@@ -3546,6 +3547,30 @@ void QmlMainWindow::setStreamMaxFPS(unsigned int max_fps)
     source_frame_interval_ms = interval_ms;
 }
 
+#if defined(Q_OS_MACOS)
+void QmlMainWindow::copyPicture()
+{
+    if (!session || render_backend != RenderBackend::Metal || !settings->GetCopyPicture())
+        return;
+    const QPointer<QmlMainWindow> self(this);
+    const auto finish = [self](std::vector<uint8_t> png) {
+        QMetaObject::invokeMethod(qGuiApp, [self, png = std::move(png)] {
+            const bool ok = p5m::copyPngToClipboard(png);
+            qCInfo(chiakiGui) << "[picture]" << (ok ? "copied to the clipboard," : "could not be copied,") << png.size() << "bytes";
+            if (self)
+                emit self->pictureCopied(ok);
+        }, Qt::QueuedConnection);
+    };
+    QMetaObject::invokeMethod(quick_render, [this, finish] {
+        const bool taken = metal_renderer->takePicture([finish](std::vector<uint8_t> pixels, int width, int height) {
+            finish(p5m::pngFromBgra(pixels.empty() ? nullptr : pixels.data(), size_t(width), size_t(height), size_t(width) * 4));
+        });
+        if (!taken)
+            finish({});
+    });
+}
+#endif
+
 void QmlMainWindow::resetPlaceboQueue()
 {
     if (bypass_frame_queue) {
@@ -5289,6 +5314,10 @@ renderer_backend_ready:
             hidden_pause_poll->start();
         else
             hidden_pause_poll->stop();
+#if defined(Q_OS_MACOS)
+        if (s)
+            connect(s, &StreamSession::CreateButtonHeld, this, &QmlMainWindow::copyPicture);
+#endif
         startup_video_visible_generation.fetchAndAddRelaxed(1);
         grab_input = 0;
         if (session)

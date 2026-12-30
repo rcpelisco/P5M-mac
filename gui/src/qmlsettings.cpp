@@ -68,6 +68,17 @@ QmlSettings::QmlSettings(Settings *settings, QObject *parent)
     connect(settings, &Settings::ProfilesUpdated, this, &QmlSettings::profilesChanged);
 }
 
+bool QmlSettings::copyPicture() const
+{
+    return settings->GetCopyPicture();
+}
+
+void QmlSettings::setCopyPicture(bool copy)
+{
+    settings->SetCopyPicture(copy);
+    emit copyPictureChanged();
+}
+
 bool QmlSettings::remotePlayAsk() const
 {
     return settings->GetRemotePlayAsk();
@@ -2049,6 +2060,7 @@ void QmlSettings::refreshAllKeys()
     emit macBluetoothHapticsChanged();
     emit checkUpdatesChanged();
     emit turnOffControllersChanged();
+    emit copyPictureChanged();
     emit hdrOutputChanged();
     emit rumbleHapticsIntensityChanged();
     emit buttonsByPositionChanged();

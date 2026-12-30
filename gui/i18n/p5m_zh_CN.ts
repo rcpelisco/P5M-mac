@@ -425,6 +425,16 @@
         <source>Every option, for tinkering: frame rate, codec and HDR, bitrate, window, renderer, audio, keyboard, profiles...</source>
         <translation>所有选项，供调校使用：帧率、编解码器和 HDR、码率、窗口、渲染器、音频、键盘、配置文件…</translation>
     </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Hold Create to copy the picture</source>
+        <translation>长按“创建”键复制画面</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Holding the Create (share) button also puts the picture on the Mac&apos;s clipboard, ready to paste, at the stream&apos;s resolution. It replaces what was there. The PS5 still saves its own screenshot.</source>
+        <translation>长按“创建”（分享）键时，画面也会以串流分辨率复制到 Mac 的剪贴板，可直接粘贴。原有内容会被替换。PS5 仍会保存自己的截图。</translation>
+    </message>
 </context>
 <context>
     <name>ConfirmDialog</name>
@@ -5006,6 +5016,16 @@ To re-enable change Audio/Video to Audio and Video Enabled in the General tab of
         <location filename="../src/qml/StreamView.qml" line="1189"/>
         <source>OK</source>
         <translation>好</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/StreamView.qml"/>
+        <source>Picture copied to the clipboard</source>
+        <translation>画面已复制到剪贴板</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/StreamView.qml"/>
+        <source>The picture could not be copied</source>
+        <translation>无法复制画面</translation>
     </message>
 </context>
 <context>

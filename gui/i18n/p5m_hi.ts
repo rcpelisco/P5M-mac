@@ -425,6 +425,16 @@
         <source>Every option, for tinkering: frame rate, codec and HDR, bitrate, window, renderer, audio, keyboard, profiles...</source>
         <translation>सभी विकल्प, प्रयोग के लिए: फ़्रेम रेट, कोडेक और HDR, बिटरेट, विंडो, रेंडरर, ऑडियो, कीबोर्ड, प्रोफ़ाइल...</translation>
     </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Hold Create to copy the picture</source>
+        <translation>तस्वीर कॉपी करने के लिए Create दबाए रखें</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Holding the Create (share) button also puts the picture on the Mac&apos;s clipboard, ready to paste, at the stream&apos;s resolution. It replaces what was there. The PS5 still saves its own screenshot.</source>
+        <translation>Create (शेयर) बटन दबाए रखने पर तस्वीर स्ट्रीम के रिज़ॉल्यूशन में Mac के क्लिपबोर्ड पर भी आ जाती है, पेस्ट करने के लिए तैयार। वहाँ जो पहले था, वह बदल जाता है। PS5 अपना स्क्रीनशॉट अलग से सहेजता रहता है।</translation>
+    </message>
 </context>
 <context>
     <name>ConfirmDialog</name>
@@ -5006,6 +5016,16 @@ To re-enable change Audio/Video to Audio and Video Enabled in the General tab of
         <location filename="../src/qml/StreamView.qml" line="1189"/>
         <source>OK</source>
         <translation>ठीक है</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/StreamView.qml"/>
+        <source>Picture copied to the clipboard</source>
+        <translation>तस्वीर क्लिपबोर्ड पर कॉपी हो गई</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/StreamView.qml"/>
+        <source>The picture could not be copied</source>
+        <translation>तस्वीर कॉपी नहीं हो सकी</translation>
     </message>
 </context>
 <context>

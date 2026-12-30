@@ -5,6 +5,7 @@
 class QmlSettings : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(bool copyPicture READ copyPicture WRITE setCopyPicture NOTIFY copyPictureChanged)
     Q_PROPERTY(bool remotePlayAsk READ remotePlayAsk WRITE setRemotePlayAsk NOTIFY remotePlayAskChanged)
     Q_PROPERTY(bool addSteamShortcutAsk READ addSteamShortcutAsk WRITE setAddSteamShortcutAsk NOTIFY addSteamShortcutAskChanged)
     Q_PROPERTY(bool hideCursor READ hideCursor WRITE setHideCursor NOTIFY hideCursorChanged)
@@ -177,6 +178,8 @@ class QmlSettings : public QObject
 public:
     QmlSettings(Settings *settings, QObject *parent = nullptr);
 
+    bool copyPicture() const;
+    void setCopyPicture(bool copy);
     int resolutionLocalPS4() const;
     void setResolutionLocalPS4(int resolution);
     int resolutionRemotePS4() const;
@@ -649,6 +652,7 @@ public:
     Q_INVOKABLE QString stringForStreamMenuShortcut() const;
 
 signals:
+    void copyPictureChanged();
     void languageChanged();
     void resolutionLocalPS4Changed();
     void resolutionRemotePS4Changed();

@@ -191,6 +191,7 @@ signals:
     void hiddenTopChanged();
     void hasVideoChanged();
     void droppedFramesChanged();
+    void pictureCopied(bool ok);
     void liveStatsTextChanged();
     void keepVideoChanged();
     void videoModeChanged();
@@ -245,6 +246,10 @@ private:
                                  qint64 present_submit_interval_us);
     void drainDeferredSwaps();
     void setStreamMaxFPS(unsigned int max_fps);
+#if defined(Q_OS_MACOS)
+    // P5M: the picture on screen to the clipboard.
+    void copyPicture();
+#endif
     void createSwapchain();
     void destroySwapchain();
     void resizeSwapchain();

@@ -425,6 +425,16 @@
         <source>Every option, for tinkering: frame rate, codec and HDR, bitrate, window, renderer, audio, keyboard, profiles...</source>
         <translation>Todas las opciones, para experimentar: frecuencia de fotogramas, códec y HDR, bitrate, ventana, renderizador, audio, teclado, perfiles...</translation>
     </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Hold Create to copy the picture</source>
+        <translation>Mantener Crear para copiar la imagen</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Holding the Create (share) button also puts the picture on the Mac&apos;s clipboard, ready to paste, at the stream&apos;s resolution. It replaces what was there. The PS5 still saves its own screenshot.</source>
+        <translation>Al mantener pulsado el botón Crear (compartir), la imagen también se copia al portapapeles del Mac, lista para pegar, con la resolución de la transmisión. Reemplaza lo que hubiera. La PS5 sigue guardando su propia captura.</translation>
+    </message>
 </context>
 <context>
     <name>ConfirmDialog</name>
@@ -5006,6 +5016,16 @@ Para volver a activarlo, cambia Audio/Video a Audio y video activados en la pest
         <location filename="../src/qml/StreamView.qml" line="1189"/>
         <source>OK</source>
         <translation>OK</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/StreamView.qml"/>
+        <source>Picture copied to the clipboard</source>
+        <translation>Imagen copiada al portapapeles</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/StreamView.qml"/>
+        <source>The picture could not be copied</source>
+        <translation>No se pudo copiar la imagen</translation>
     </message>
 </context>
 <context>
