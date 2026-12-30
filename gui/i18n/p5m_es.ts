@@ -455,6 +455,26 @@
         <source>Full detail</source>
         <translation>Detalle completo</translation>
     </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>When P5M is hidden</source>
+        <translation>Cuando P5M está oculto</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>What the picture does while another app or desktop covers P5M. Pause saves power and network. Keep playing is for sharing the window, such as in Discord, so viewers don&apos;t see it freeze when you switch apps.</source>
+        <translation>Qué hace la imagen mientras otra app u otro escritorio tapa P5M. Pausar ahorra energía y red. Seguir es para compartir la ventana, por ejemplo en Discord, y que quienes miran no la vean congelada al cambiar de app.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Pause video</source>
+        <translation>Pausar vídeo</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Keep playing</source>
+        <translation>Seguir</translation>
+    </message>
 </context>
 <context>
     <name>ConfirmDialog</name>

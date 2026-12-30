@@ -351,6 +351,10 @@ class Settings : public QObject
 		// that is a multiple of the stream's (75 Hz -> 60 Hz)
 		bool GetMatchDisplayRefresh() const		{ return settings.value("settings/match_display_refresh", true).toBool(); }
 		void SetMatchDisplayRefresh(bool match)	{ settings.setValue("settings/match_display_refresh", match); }
+		// P5M: keep the picture coming while the window cannot be seen, for
+		// whoever shares it (Discord); otherwise the console pauses it
+		bool GetVideoWhenHidden() const			{ return settings.value("settings/video_when_hidden", false).toBool(); }
+		void SetVideoWhenHidden(bool keep)		{ settings.setValue("settings/video_when_hidden", keep); }
 		// P5M: Game Mode has been seen on, so this macOS does report it
 		bool GetGameModeSeen() const			{ return settings.value("settings/game_mode_seen", false).toBool(); }
 		void SetGameModeSeen(bool seen)			{ settings.setValue("settings/game_mode_seen", seen); }
