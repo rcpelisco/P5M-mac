@@ -2,6 +2,9 @@
 
 #include "streamsession.h"
 #include "settings.h"
+#ifdef P5M_DEV_BUILD
+#include <QFileSystemWatcher>
+#endif
 
 #include <QMutex>
 #include <QAtomicInteger>
@@ -431,6 +434,14 @@ private:
     QOpenGLContext *qt_gl_context = {};
     QOffscreenSurface *qt_gl_offscreen_surface = {};
     QQmlEngine *qml_engine = {};
+    bool createRootItem(const QUrl &url);
+#ifdef P5M_DEV_BUILD
+    // P5M: development builds pick up saved changes to gui/src/qml at once.
+    void watchQmlSources();
+    void reloadQml();
+    QFileSystemWatcher *qml_watcher = nullptr;
+    QTimer *qml_reload_timer = nullptr;
+#endif
     QQuickWindow *quick_window = {};
     QQuickRenderControl *quick_render = {};
     QQuickItem *quick_item = {};
