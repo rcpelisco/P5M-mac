@@ -132,7 +132,7 @@ bool MacAudioOutput::open(uint32_t rate,uint8_t channels,const std::string &devi
         for(UInt32 i=0;i<buffers->mNumberBuffers;++i) available+=buffers->mBuffers[i].mNumberChannels;
         if(available<channels) return fail("Selected output cannot carry the requested multichannel PCM layout",-1);
     }
-    s->ring.enablePriming(true); s->ring.reset(rate/2,channels); s->ring.setTrimSlack(rate/50); s->ring.setRefill(rate*60/1000); s->ring.setFadeFrames(std::max<uint32_t>(1,rate/1000)); s->ring.setTarget(std::min<size_t>(rate/2,std::max<size_t>(1,rate*targetMs/1000)));
+    s->ring.enablePriming(true); s->ring.reset(rate/2,channels); s->ring.setConceal(rate); s->ring.setTrimSlack(rate/50); s->ring.setRefill(rate*60/1000); s->ring.setFadeFrames(std::max<uint32_t>(1,rate/1000)); s->ring.setTarget(std::min<size_t>(rate/2,std::max<size_t>(1,rate*targetMs/1000)));
     AudioComponentDescription desc{kAudioUnitType_Output,kAudioUnitSubType_HALOutput,kAudioUnitManufacturer_Apple,0,0};
     AudioComponent component=AudioComponentFindNext(nullptr,&desc);
     if(!component) return fail("HAL output audio unit is unavailable",-1);
@@ -246,4 +246,5 @@ uint64_t MacAudioOutput::underruns() const { return impl?impl->ring.underruns():
 
 uint64_t MacAudioOutput::trimmedFrames() const { return impl?impl->ring.trimmedFrames():0; }
 uint64_t MacAudioOutput::missingFrames() const { return impl?impl->ring.missingFrames():0; }
+uint64_t MacAudioOutput::hiddenFrames() const { return impl?impl->ring.hiddenFrames():0; }
 uint64_t MacAudioOutput::rebufferEvents() const { return impl?impl->ring.rebufferEvents():0; }

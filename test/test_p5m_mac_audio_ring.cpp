@@ -5,6 +5,7 @@
 #include <thread>
 #include <algorithm>
 #include <array>
+#include <vector>
 
 int main() {
     {
@@ -89,6 +90,81 @@ int main() {
         const double whole=silence(0,&whole_dry),shorter=silence(60*48,&short_dry);
         assert(whole_dry==1&&short_dry==1);
         assert(whole>120&&shorter<80&&shorter>10);
+    }
+    {
+        // A gap goes on with the sound before it, fades, and joins without a click.
+        constexpr size_t block=512; constexpr double w=2*3.14159265358979*220/48000;
+        MacAudioRing r; r.enablePriming(true); r.reset(24000,2); r.setTarget(4800); r.setTrimSlack(960); r.setFadeFrames(48);
+        r.setRefill(2880); r.setConceal(48000);
+        std::vector<float> heard,other; float a[block],b[block],*two[]={a,b}; size_t sent=0;
+        const auto send=[&](size_t frames,double loud) {
+            for(size_t f=0;f<frames;++f) {
+                const int16_t s=int16_t(std::lrint(loud*std::sin(w*double(sent++)))),pair[]={s,int16_t(-s)};
+                assert(r.push(pair,1));
+            }
+        };
+        const auto play=[&](size_t blocks) {
+            for(size_t i=0;i<blocks;++i) {
+                r.pop(two,block); heard.insert(heard.end(),a,a+block); other.insert(other.end(),b,b+block);
+                bool quiet=true; for(size_t f=0;f<block;++f) quiet&=a[f]==0;
+                assert(quiet||!r.renderedSilence()); // sound must never be flagged as silence
+            }
+        };
+        const auto peak=[&](size_t from,size_t to) { float p=0; for(size_t f=from;f<to;++f) p=std::max(p,std::fabs(heard[f])); return p; };
+        const auto smooth=[&](size_t from) { for(size_t f=from+1;f<heard.size();++f) if(std::fabs(heard[f]-heard[f-1])>0.02f) return false; return true; };
+        play(2); assert(peak(0,heard.size())==0&&!r.hiddenFrames()); // nothing to fill before the start
+        send(9700,16000); play(18); // 9216 frames, the last one leaves 484
+        play(1); const size_t dry=1024+9700;
+        assert(r.underruns()==1&&r.missingFrames()==28&&r.hiddenFrames()==28);
+        play(5); // 53 ms into the gap: still there, on its way out
+        assert(peak(dry,dry+1900)>0.45f&&peak(dry+2100,dry+2500)>0.3f&&smooth(1100));
+        send(9600,16000); play(8); // back in the middle of the fade
+        assert(r.missingFrames()==28+5*block&&r.hiddenFrames()==r.missingFrames()&&smooth(1100));
+        assert(peak(heard.size()-480,heard.size())>0.48f);
+        for(size_t f=0;f<heard.size();++f) assert(std::fabs(heard[f]+other[f])<1e-4f); // both channels move together
+        play(48); const auto hidden=r.hiddenFrames();
+        assert(peak(heard.size()-9600,heard.size())==0); // a long gap ends in silence
+        assert(hidden-28-5*block==6720&&smooth(1100)); // after 140 ms
+        play(4); assert(r.hiddenFrames()==hidden);
+        // Silence before the gap stays silence, and so does a cleared queue.
+        send(9600,0); play(24); assert(r.underruns()==3&&r.hiddenFrames()==hidden);
+        send(9600,16000); play(4); r.clear(); play(8); assert(r.hiddenFrames()==hidden&&peak(heard.size()-7*block,heard.size())==0);
+    }
+    {
+        // 200 ms of a sound, then a gap: what is heard, the gap from 9600 on.
+        constexpr size_t block=480,gap=9600;
+        const auto heard=[](MacAudioRing &r,auto sound,size_t blocks=40) {
+            r.enablePriming(true); r.reset(24000,1); r.setTarget(4800); r.setTrimSlack(960); r.setFadeFrames(48); r.setConceal(48000);
+            std::vector<int16_t> pcm(gap); std::vector<float> out(blocks*block); unsigned seed=1;
+            for(size_t f=0;f<gap;++f) {
+                seed=seed*1664525u+1013904223u;
+                pcm[f]=int16_t(sound(f,double(seed>>16)/32768-1));
+            }
+            assert(r.push(pcm.data(),gap));
+            for(size_t i=0;i<blocks;++i) { float *one[]={&out[i*block]}; r.pop(one,block); }
+            return out;
+        };
+        const auto peak=[](const std::vector<float> &v,size_t from,size_t to) { float p=0; for(size_t f=from;f<to;++f) p=std::max(p,std::fabs(v[f])); return p; };
+        MacAudioRing r;
+        // A shot 40 ms before the gap must not fire again in it.
+        auto out=heard(r,[](size_t f,double noise) { return noise*(f>=7200&&f<7680?25000:600); });
+        assert(r.hiddenFrames()==6720&&peak(out,gap,out.size())>0.01f&&peak(out,gap,out.size())<0.05f);
+        // A sound dying away does not swell again.
+        out=heard(r,[](size_t f,double noise) { return noise*20000*std::exp(-double(f)/2000); });
+        const auto loudest=[&](size_t from,size_t to) {
+            double most=0;
+            for(;from+240<=to;from+=48) { double e=0; for(size_t f=from;f<from+240;++f) e+=out[f]*out[f]; most=std::max(most,std::sqrt(e)); }
+            return most;
+        };
+        assert(loudest(gap,out.size())<loudest(gap-480,gap)*1.3);
+        // No step into the gap, even where nothing before it matches.
+        out=heard(r,[](size_t f,double) { return 16000*std::sin(double(f)*2*3.14159265/16000); });
+        for(size_t f=gap-480;f<out.size();++f) assert(std::fabs(out[f]-out[f-1])<0.01f);
+        // Cleared inside a gap: none of the old sound gets into the new.
+        heard(r,[](size_t,double noise) { return noise*16000; },22); r.clear();
+        const std::vector<int16_t> quiet(gap); std::vector<float> after(4*block); assert(r.push(quiet.data(),gap));
+        for(size_t i=0;i<4;++i) { float *one[]={&after[i*block]}; r.pop(one,block); }
+        assert(r.queued()==gap-4*block&&peak(after,0,after.size())==0);
     }
 
     MacAudioRing ring;

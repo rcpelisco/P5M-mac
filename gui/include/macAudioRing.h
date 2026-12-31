@@ -1,4 +1,5 @@
 #pragma once
+#include "macAudioConceal.h"
 #include <algorithm>
 #include <atomic>
 #include <cstdint>
@@ -21,11 +22,12 @@ class MacAudioRing {
     uint64_t seenClear=0;
     bool primingEnabled=false,waiting=false,refilling=false;
     std::atomic<size_t> refill{0};
-    std::atomic<uint64_t> missing{0};
+    std::atomic<uint64_t> missing{0},hidden{0};
+    MacAudioConceal conceal;
 public:
     void reset(size_t frames, size_t count) {
         channels=count; capacity=frames; data.assign(frames*count,0); last.assign(count,0.f);
-        trimmed=0; rebuffered=0; missing=0; refilling=false; fadeInRemaining=fadeFrames; crossfadeRemaining=0; crossfade.assign(fadeFrames*count,0.f); silent=true;
+        trimmed=0; rebuffered=0; missing=0; hidden=0; conceal.reset(0,count); refilling=false; fadeInRemaining=fadeFrames; crossfadeRemaining=0; crossfade.assign(fadeFrames*count,0.f); silent=true;
         read=0; write=0; discard=0; target=frames; windowMin=SIZE_MAX; windowFrames=0; clearVersion=0; starvation=0; seenClear=0; waiting=primingEnabled;
     }
     // Configurar com consumidor parado; espera inicial/rebuffer sem bloquear áudio.
@@ -38,8 +40,12 @@ public:
     // 10 ms, but waiting for 120 ms again made that 130 ms of silence, thrown
     // away when the late packets caught up. The queue fills up by itself then.
     void setRefill(size_t frames) { refill.store(frames,std::memory_order_relaxed); }
-    // Silence played because the queue was dry, the start not counted.
+    // P5M: hide the gaps, see macAudioConceal.h. After reset(), consumer stopped.
+    void setConceal(size_t rate) { conceal.reset(rate,channels); }
+    // Frames the queue was dry for, the start not counted.
     uint64_t missingFrames() const { return missing.load(std::memory_order_relaxed); }
+    // How many of those played as sound going on, and not as silence.
+    uint64_t hiddenFrames() const { return hidden.load(std::memory_order_relaxed); }
     uint64_t trimmedFrames() const { return trimmed.load(std::memory_order_relaxed); }
     uint64_t rebufferEvents() const { return rebuffered.load(std::memory_order_relaxed); }
     bool renderedSilence() const { return silent; }
@@ -61,7 +67,7 @@ public:
     size_t pop(float **planes,size_t count) {
         silent=true;
         auto version=clearVersion.load(std::memory_order_acquire);
-        if(version!=seenClear) { seenClear=version; windowMin=SIZE_MAX; windowFrames=0; waiting=primingEnabled; refilling=false; fadeInRemaining=fadeFrames; crossfadeRemaining=0; }
+        if(version!=seenClear) { seenClear=version; windowMin=SIZE_MAX; windowFrames=0; waiting=primingEnabled; refilling=false; fadeInRemaining=fadeFrames; crossfadeRemaining=0; conceal.cancel(); }
         auto r=read.load(std::memory_order_relaxed),w=write.load(std::memory_order_acquire);
         r=std::max(r,discard.load(std::memory_order_acquire));
         // O produtor pode publicar clear depois do snapshot de write.
@@ -107,13 +113,13 @@ public:
         const auto again=refill.load(std::memory_order_relaxed);
         const auto enough=refilling&&again?std::max(count,std::min(limit,again)):limit;
         bool prefill=primingEnabled&&waiting&&w-r<enough;
-        if(waiting&&!prefill) fadeInRemaining=fadeFrames;
+        if(waiting&&!prefill) fadeInRemaining=conceal.filling()?0:fadeFrames;
         size_t n=prefill?0:std::min(count,size_t(w-r));
         const bool dry=!prefill&&n<count;
-        if(primingEnabled&&(dry||(prefill&&refilling)))
-            missing.fetch_add(count-n,std::memory_order_relaxed);
+        const bool gap=primingEnabled&&(dry||(prefill&&refilling)),hide=gap&&conceal.enabled();
+        if(gap) missing.fetch_add(count-n,std::memory_order_relaxed);
         if(!prefill) waiting=refilling=false;
-        size_t fadeOut=std::min(fadeFrames,n);
+        size_t fadeOut=hide?0:std::min(fadeFrames,n);
         for(size_t c=0;c<channels;++c) {
             for(size_t f=0;f<n;++f) {
                 float value=float(data[((r+f)%capacity)*channels+c])/32768.f;
@@ -132,12 +138,18 @@ public:
             std::fill(planes[c]+n,planes[c]+count,0.f);
             // Se a fila secou exatamente na fronteira, ligar a última amostra
             // ao silêncio na próxima leitura evita um salto DC abrupto.
-            if(!n&&fadeFrames&&last[c]!=0.f) {
+            if(!n&&!hide&&fadeFrames&&last[c]!=0.f) {
                 const auto tail=std::min(count,fadeFrames);
                 for(size_t f=0;f<tail;++f) planes[c][f]=last[c]*float(tail-1-f)/float(tail);
                 silent=false;
             }
             last[c]=count?planes[c][count-1]:last[c];
+        }
+        if(conceal.enabled()&&count) {
+            const auto filled=conceal.process(planes,n,count,hide);
+            hidden.fetch_add(filled,std::memory_order_relaxed);
+            if(filled) silent=false;
+            for(size_t c=0;c<channels;++c) last[c]=planes[c][count-1];
         }
         if(n) silent=false;
         fadeInRemaining=fadeInRemaining>n?fadeInRemaining-n:0;
