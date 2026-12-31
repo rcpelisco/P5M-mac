@@ -1,6 +1,9 @@
 #include "qmlsettings.h"
 #include "p5mlanguage.h"
 #include "sessionlog.h"
+#ifdef Q_OS_MACOS
+#include "macGameMode.h"
+#endif
 
 #include <QSet>
 #include <QKeySequence>
@@ -209,6 +212,26 @@ void QmlSettings::setMacBluetoothHapticsPairs(bool pairs)
 {
     settings->SetMacBluetoothHapticsPairs(pairs);
     emit macBluetoothHapticsPairsChanged();
+}
+
+bool QmlSettings::gameModeWhilePlaying() const
+{
+    return settings->GetGameModeWhilePlaying();
+}
+
+void QmlSettings::setGameModeWhilePlaying(bool hold)
+{
+    settings->SetGameModeWhilePlaying(hold);
+    emit gameModeWhilePlayingChanged();
+}
+
+bool QmlSettings::gameModeControl() const
+{
+#ifdef Q_OS_MACOS
+    return !macGameModeTool().empty();
+#else
+    return false;
+#endif
 }
 
 int QmlSettings::macBluetoothHapticsStrength() const
@@ -2116,6 +2139,7 @@ void QmlSettings::refreshAllKeys()
     emit macBluetoothHapticsFullDetailChanged();
     emit macBluetoothHapticsPairsChanged();
     emit macBluetoothHapticsStrengthChanged();
+    emit gameModeWhilePlayingChanged();
     emit checkUpdatesChanged();
     emit turnOffControllersChanged();
     emit copyPictureChanged();

@@ -2,6 +2,9 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
+#include <string>
+#include <utility>
 
 namespace p5m {
 
@@ -47,8 +50,59 @@ private:
     int64_t since = -1;
 };
 
+// macOS can be told to hold Game Mode on, in a window or behind other apps too.
+// That counts for the whole Mac and lasts until it is told otherwise, so it has
+// to be handed back: when the stream ends, when P5M quits, and at the next
+// start if P5M crashed in between.
+class GameModeHold
+{
+public:
+    // `set` holds it on or hands it back to macOS, and says whether it worked.
+    // `remember` keeps a note between runs that it is still held.
+    GameModeHold(std::function<bool(bool)> set, std::function<void(bool)> remember)
+        : set(std::move(set)), remember(std::move(remember)) {}
+
+    // At start, with the note the last run left.
+    void recover(bool left_on)
+    {
+        held |= left_on;
+        update(false);
+    }
+
+    void update(bool wanted)
+    {
+        if (wanted == held)
+            return;
+        held = wanted;
+        if (!wanted)
+        {
+            // Not handed back: the note stays, for the next start to try.
+            if (set(false))
+                remember(false);
+            return;
+        }
+        // The note first, so that a crash right after is covered too.
+        remember(true);
+        if (!set(true))
+            update(false);
+    }
+
+    bool holding() const { return held; }
+
+private:
+    std::function<bool(bool)> set;
+    std::function<void(bool)> remember;
+    bool held = false;
+};
+
 } // namespace p5m
 
 // Whether macOS has Game Mode on, for whichever game is in front. False where
 // the system does not say.
 bool macGameModeOn();
+
+// Apple's gamepolicyctl, which comes with Xcode. Empty without it.
+std::string macGameModeTool();
+
+// Holds Game Mode on for the whole Mac, or hands it back to macOS.
+bool macSetGameMode(bool on);

@@ -357,6 +357,7 @@ private:
 #if defined(Q_OS_MACOS)
     p5m::GameModeNotice game_mode;
     int game_mode_logged = -1;
+    p5m::GameModeHold game_mode_hold{macSetGameMode, [this](bool held) { settings->SetGameModeHeld(held); }};
 #endif
     bool game_mode_notice = false; // P5M: Game Mode is off and slowing the haptics
     QTimer *hidden_pause_poll = nullptr; // P5M: pause the video while the window cannot be seen

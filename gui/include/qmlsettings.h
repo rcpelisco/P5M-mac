@@ -42,6 +42,8 @@ class QmlSettings : public QObject
     Q_PROPERTY(bool macBluetoothHapticsFullDetail READ macBluetoothHapticsFullDetail WRITE setMacBluetoothHapticsFullDetail NOTIFY macBluetoothHapticsFullDetailChanged)
     Q_PROPERTY(bool macBluetoothHapticsPairs READ macBluetoothHapticsPairs WRITE setMacBluetoothHapticsPairs NOTIFY macBluetoothHapticsPairsChanged)
     Q_PROPERTY(int macBluetoothHapticsStrength READ macBluetoothHapticsStrength WRITE setMacBluetoothHapticsStrength NOTIFY macBluetoothHapticsStrengthChanged)
+    Q_PROPERTY(bool gameModeWhilePlaying READ gameModeWhilePlaying WRITE setGameModeWhilePlaying NOTIFY gameModeWhilePlayingChanged)
+    Q_PROPERTY(bool gameModeControl READ gameModeControl CONSTANT)
     Q_PROPERTY(bool checkUpdates READ checkUpdates WRITE setCheckUpdates NOTIFY checkUpdatesChanged)
     Q_PROPERTY(bool turnOffControllers READ turnOffControllers WRITE setTurnOffControllers NOTIFY turnOffControllersChanged)
     Q_PROPERTY(bool copyPicture READ copyPicture WRITE setCopyPicture NOTIFY copyPictureChanged)
@@ -301,6 +303,10 @@ public:
     void setMacBluetoothHapticsPairs(bool pairs);
     int macBluetoothHapticsStrength() const;
     void setMacBluetoothHapticsStrength(int strength);
+    bool gameModeWhilePlaying() const;
+    void setGameModeWhilePlaying(bool hold);
+    // P5M: whether this Mac has the tool that can hold Game Mode on
+    bool gameModeControl() const;
     bool hdrOutput() const;
     void setHdrOutput(bool enabled);
 
@@ -699,6 +705,7 @@ signals:
     void macBluetoothHapticsFullDetailChanged();
     void macBluetoothHapticsPairsChanged();
     void macBluetoothHapticsStrengthChanged();
+    void gameModeWhilePlayingChanged();
     void checkUpdatesChanged();
     void turnOffControllersChanged();
     void copyPictureChanged();

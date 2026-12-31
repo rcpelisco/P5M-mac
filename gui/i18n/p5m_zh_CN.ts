@@ -487,6 +487,26 @@
     </message>
     <message>
         <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Game Mode</source>
+        <translation>游戏模式</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>On while playing: P5M turns macOS Game Mode on when a stream starts, in a window or behind other apps too, and hands it back to macOS when the stream ends or P5M quits. Vibration over Bluetooth then arrives sooner. It counts for the whole Mac, so other apps may run slower meanwhile. Uses a tool that comes with Xcode. Changes apply to the next session.</source>
+        <translation>游玩时开启：串流开始时，P5M 会开启 macOS 的游戏模式，即使处于窗口模式或在其他应用后面也有效；串流结束或退出 P5M 时，会交还给 macOS 控制。这样蓝牙振动会更快送达。该模式对整台 Mac 生效，期间其他应用可能会变慢。需要使用 Xcode 附带的工具。更改将在下次会话生效。</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Let macOS decide</source>
+        <translation>由 macOS 决定</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>On while playing</source>
+        <translation>游玩时开启</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
         <source>Bluetooth haptics messages</source>
         <translation>蓝牙触觉消息</translation>
     </message>

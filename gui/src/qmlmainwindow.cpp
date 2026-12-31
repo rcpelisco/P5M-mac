@@ -5399,6 +5399,8 @@ renderer_backend_ready:
     // Queued: AppKit updates the window's screen before we ask for it.
     connect(this, &QWindow::screenChanged, this, &QmlMainWindow::matchDisplayToStream, Qt::QueuedConnection);
     game_mode.setSeenOn(settings->GetGameModeSeen());
+    game_mode_hold.recover(settings->GetGameModeHeld());
+    connect(qGuiApp, &QCoreApplication::aboutToQuit, this, [this] { game_mode_hold.update(false); });
 #endif
     connect(backend, &QmlBackend::sessionChanged, this, [this, exit_app_on_stream_exit](StreamSession *s) {
         const bool preserve_startup_warmup = s && startup_warmup_preserve_next_session_change;
@@ -5426,6 +5428,7 @@ renderer_backend_ready:
 #if defined(Q_OS_MACOS)
         // P5M: before the first frame, so the renderer starts at the new rate.
         matchDisplayToStream();
+        game_mode_hold.update(s && this->settings->GetGameModeWhilePlaying());
         updateGameModeNotice();
         if (s)
             connect(s, &StreamSession::CreateButtonHeld, this, &QmlMainWindow::copyPicture);

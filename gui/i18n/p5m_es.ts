@@ -487,6 +487,26 @@
     </message>
     <message>
         <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Game Mode</source>
+        <translation>Modo Juego</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>On while playing: P5M turns macOS Game Mode on when a stream starts, in a window or behind other apps too, and hands it back to macOS when the stream ends or P5M quits. Vibration over Bluetooth then arrives sooner. It counts for the whole Mac, so other apps may run slower meanwhile. Uses a tool that comes with Xcode. Changes apply to the next session.</source>
+        <translation>Activado al jugar: P5M activa el Modo Juego de macOS al empezar una transmisión, también en una ventana o detrás de otras apps, y se lo devuelve a macOS cuando la transmisión termina o P5M se cierra. Así la vibración por Bluetooth llega antes. Afecta a todo el Mac, por lo que otras apps pueden ir más lentas mientras tanto. Usa una herramienta incluida con Xcode. Los cambios se aplican a la próxima sesión.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>Let macOS decide</source>
+        <translation>Que decida macOS</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
+        <source>On while playing</source>
+        <translation>Activado al jugar</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/BasicSettingsDialog.qml"/>
         <source>Bluetooth haptics messages</source>
         <translation>Mensajes hápticos por Bluetooth</translation>
     </message>

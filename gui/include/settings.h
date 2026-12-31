@@ -361,6 +361,12 @@ class Settings : public QObject
 		// P5M: Game Mode has been seen on, so this macOS does report it
 		bool GetGameModeSeen() const			{ return settings.value("settings/game_mode_seen", false).toBool(); }
 		void SetGameModeSeen(bool seen)			{ settings.setValue("settings/game_mode_seen", seen); }
+		// P5M (macOS): hold Game Mode on during a stream; and a note that it is
+		// held, in case P5M is gone before handing it back
+		bool GetGameModeWhilePlaying() const	{ return settings.value("settings/game_mode_while_playing", false).toBool(); }
+		void SetGameModeWhilePlaying(bool hold)	{ settings.setValue("settings/game_mode_while_playing", hold); }
+		bool GetGameModeHeld() const			{ return settings.value("settings/game_mode_held", false).toBool(); }
+		void SetGameModeHeld(bool held)			{ settings.setValue("settings/game_mode_held", held); }
 		// P5M: update check against the public GitHub releases
 		bool GetCheckUpdates() const				{ return settings.value("settings/check_updates", true).toBool(); }
 		void SetCheckUpdates(bool check)			{ settings.setValue("settings/check_updates", check); }
