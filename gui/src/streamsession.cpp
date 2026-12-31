@@ -2419,6 +2419,8 @@ void StreamSession::PushAudioFrame(int16_t *og_buf, size_t samples_count)
 			audio_window_max_gap_ms = 0;
 			audio_last_frame_us = 0;
 			audio_reserve = {};
+			audio_lateness = {};
+			audio_window_late_ms = 0;
 			audio_pcm_peak = 0;
 			audio_full_scale_samples = audio_measured_samples = 0;
 		}
@@ -2451,6 +2453,8 @@ void StreamSession::PushAudioFrame(int16_t *og_buf, size_t samples_count)
 		const double arrival_gap_ms = audio_last_frame_us ? (now - audio_last_frame_us) / 1000.0 : 0.0;
 		audio_last_frame_us = now;
 		audio_window_max_gap_ms = std::max(audio_window_max_gap_ms, arrival_gap_ms);
+		audio_due_ms += samples_count * 1000.0 / audio_out_rate;
+		audio_window_late_ms = std::max(audio_window_late_ms, audio_lateness.late(now / 1000.0, audio_due_ms));
 		// The queue starts empty: the first two seconds do not count.
 		bool ran_dry = queued == 0;
 #ifdef Q_OS_MACOS
@@ -2486,23 +2490,27 @@ void StreamSession::PushAudioFrame(int16_t *og_buf, size_t samples_count)
 		audio_window_frames++;
 		if(now - audio_window_start_us >= 10000000)
 		{
-			CHIAKI_LOGI(log.GetChiakiLog(), "[audio] 10s: %u frames of %zu samples, queued min %.1f avg %.1f max %.1f ms (+%.0f ms device buffer), ran dry %u times (%u in network stalls), longest gap between packets %.1f ms, target %.1f ms",
+			CHIAKI_LOGI(log.GetChiakiLog(), "[audio] 10s: %u frames of %zu samples, queued min %.1f avg %.1f max %.1f ms (+%.0f ms device buffer), ran dry %u times (%u in network stalls), longest gap between packets %.1f ms, target %.1f ms, latest packet %.1f ms late",
 				audio_window_frames, samples_count, audio_queued_min_us == UINT64_MAX ? 0.0 : audio_queued_min_us / 1000.0, audio_queued_sum_us / 1000.0 / audio_window_frames, audio_queued_max_us / 1000.0,
-				device_latency_ms, audio_window_dry, audio_window_stalls, audio_window_max_gap_ms, audio_target_ms.load());
+				device_latency_ms, audio_window_dry, audio_window_stalls, audio_window_max_gap_ms, audio_target_ms.load(), audio_window_late_ms);
+			audio_window_late_ms = 0;
 			const double window_gap_ms = audio_window_max_gap_ms;
 			audio_window_max_gap_ms = 0;
 			const unsigned window_stalls = audio_window_stalls;
 			audio_window_stalls = 0;
-			double trimmed_ms = 0;
+			double trimmed_ms = 0, missing_ms = 0;
 #ifdef Q_OS_MACOS
 			if(native_audio)
+			{
 				trimmed_ms = mac_audio_output->trimmedFrames() * 1000.0 / audio_out_rate;
+				missing_ms = mac_audio_output->missingFrames() * 1000.0 / audio_out_rate;
+			}
 #endif
-			CHIAKI_LOGI(log.GetChiakiLog(), "[audio-level] 10s: input peak %.1f dBFS, full-scale samples %llu/%llu (%.4f%%), volume %.0f%%, native trimmed total %.1f ms",
+			CHIAKI_LOGI(log.GetChiakiLog(), "[audio-level] 10s: input peak %.1f dBFS, full-scale samples %llu/%llu (%.4f%%), volume %.0f%%, native trimmed total %.1f ms, silent while dry total %.1f ms",
 				audio_pcm_peak ? 20.0 * std::log10(audio_pcm_peak / 32768.0) : -120.0,
 				(unsigned long long)audio_full_scale_samples, (unsigned long long)audio_measured_samples,
 				audio_measured_samples ? audio_full_scale_samples * 100.0 / audio_measured_samples : 0.0,
-				frame_volume * 100.0 / SDL_MIX_MAXVOLUME, trimmed_ms);
+				frame_volume * 100.0 / SDL_MIX_MAXVOLUME, trimmed_ms, missing_ms);
 			audio_pcm_peak = 0;
 			audio_full_scale_samples = audio_measured_samples = 0;
 			const double block_ms = audio_out_sample_size ? audio_buffer_size / audio_out_sample_size * 1000.0 / audio_out_rate : 10.0;

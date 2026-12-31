@@ -241,6 +241,7 @@ CHIAKI_EXPORT ChiakiErrorCode chiaki_takion_connect(ChiakiTakion *takion, Chiaki
 	takion->ext_rx_count = 0;
 	takion->ext_rx_abs_sum_us = 0;
 	takion->ext_rx_abs_max_us = 0;
+	takion->ext_rx_stopped = false;
 
 	switch(takion->version)
 	{
@@ -775,6 +776,17 @@ static void takion_ext_header_read(ChiakiTakion *takion, const uint8_t *buf, siz
 		return;
 	uint64_t now_us = chiaki_time_now_monotonic_us();
 	uint32_t remote_us = ntohl(*((chiaki_unaligned_uint32_t *)(buf + 1)));
+	if(takion->ext_rx_have_prev && remote_us == takion->ext_rx_prev_remote_us)
+	{
+		// The PS5's clock stops 2^31 us (35.8 min) after it started. Every packet
+		// would seem later than the one before, so stop measuring.
+		if(!takion->ext_rx_stopped && now_us - takion->ext_rx_prev_local_us >= 1000000)
+		{
+			takion->ext_rx_stopped = true;
+			CHIAKI_LOGW(takion->log, "[takion-v20] the console's send clock stopped at %u us, no more delay readings", remote_us);
+		}
+		return;
+	}
 	if(takion->ext_rx_have_prev)
 	{
 		int64_t local_delta = (int64_t)(now_us - takion->ext_rx_prev_local_us);
@@ -784,24 +796,38 @@ static void takion_ext_header_read(ChiakiTakion *takion, const uint8_t *buf, siz
 		takion->ext_rx_abs_sum_us += abs_variation;
 		if(abs_variation > takion->ext_rx_abs_max_us)
 			takion->ext_rx_abs_max_us = abs_variation > UINT32_MAX ? UINT32_MAX : (uint32_t)abs_variation;
+		// Added up, it shows how late a packet is against the quickest one of
+		// the last 10 to 20 s, also when the delay grew a little at a time.
+		takion->ext_rx_offset_us += variation;
+		if(takion->ext_rx_offset_us < takion->ext_rx_best_us)
+			takion->ext_rx_best_us = takion->ext_rx_offset_us;
+		int64_t best_us = takion->ext_rx_best_us < takion->ext_rx_best_before_us ? takion->ext_rx_best_us : takion->ext_rx_best_before_us;
+		if(takion->ext_rx_offset_us - best_us > takion->ext_rx_late_max_us)
+			takion->ext_rx_late_max_us = takion->ext_rx_offset_us - best_us;
 		takion->ext_rx_count++;
 	}
 	else
+	{
 		takion->ext_rx_window_start_us = now_us;
+		takion->ext_rx_offset_us = takion->ext_rx_best_us = takion->ext_rx_best_before_us = takion->ext_rx_late_max_us = 0;
+	}
 	takion->ext_rx_have_prev = true;
 	takion->ext_rx_prev_local_us = now_us;
 	takion->ext_rx_prev_remote_us = remote_us;
 
 	if(now_us - takion->ext_rx_window_start_us >= 10000000 && takion->ext_rx_count > 0)
 	{
-		CHIAKI_LOGW(takion->log, "[takion-v20] 10s: %llu packets, one-way delay variation avg %llu us, max %u us",
+		CHIAKI_LOGW(takion->log, "[takion-v20] 10s: %llu packets, one-way delay variation avg %llu us, max %u us, latest packet %.1f ms late",
 				(unsigned long long)takion->ext_rx_count,
 				(unsigned long long)(takion->ext_rx_abs_sum_us / takion->ext_rx_count),
-				takion->ext_rx_abs_max_us);
+				takion->ext_rx_abs_max_us, takion->ext_rx_late_max_us / 1000.0);
 		takion->ext_rx_window_start_us = now_us;
 		takion->ext_rx_count = 0;
 		takion->ext_rx_abs_sum_us = 0;
 		takion->ext_rx_abs_max_us = 0;
+		takion->ext_rx_best_before_us = takion->ext_rx_best_us;
+		takion->ext_rx_best_us = takion->ext_rx_offset_us;
+		takion->ext_rx_late_max_us = 0;
 	}
 }
 

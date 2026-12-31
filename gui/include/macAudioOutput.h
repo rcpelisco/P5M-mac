@@ -27,6 +27,7 @@ public:
     double latencyMs() const;
     uint64_t underruns() const;
     uint64_t trimmedFrames() const;
+    uint64_t missingFrames() const; // silence played because the queue was dry
     uint64_t rebufferEvents() const;
 private:
     struct Impl;

@@ -19,11 +19,13 @@ class MacAudioRing {
     bool silent=true;
     std::atomic<uint64_t> clearVersion{0}, starvation{0};
     uint64_t seenClear=0;
-    bool primingEnabled=false,waiting=false;
+    bool primingEnabled=false,waiting=false,refilling=false;
+    std::atomic<size_t> refill{0};
+    std::atomic<uint64_t> missing{0};
 public:
     void reset(size_t frames, size_t count) {
         channels=count; capacity=frames; data.assign(frames*count,0); last.assign(count,0.f);
-        trimmed=0; rebuffered=0; fadeInRemaining=fadeFrames; crossfadeRemaining=0; crossfade.assign(fadeFrames*count,0.f); silent=true;
+        trimmed=0; rebuffered=0; missing=0; refilling=false; fadeInRemaining=fadeFrames; crossfadeRemaining=0; crossfade.assign(fadeFrames*count,0.f); silent=true;
         read=0; write=0; discard=0; target=frames; windowMin=SIZE_MAX; windowFrames=0; clearVersion=0; starvation=0; seenClear=0; waiting=primingEnabled;
     }
     // Configurar com consumidor parado; espera inicial/rebuffer sem bloquear áudio.
@@ -31,6 +33,13 @@ public:
     // Configurar fade com consumidor parado. Slack pode acompanhar alvo sem bloquear.
     void setFadeFrames(size_t frames) { fadeFrames=frames; fadeInRemaining=frames; crossfadeRemaining=0; crossfade.assign(frames*channels,0.f); }
     void setTrimSlack(size_t frames) { trimSlack.store(frames,std::memory_order_relaxed); }
+    // P5M: how much to collect before playing on after running dry; 0 for the
+    // whole target. Packets that all come 130 ms late empty a 120 ms queue by
+    // 10 ms, but waiting for 120 ms again made that 130 ms of silence, thrown
+    // away when the late packets caught up. The queue fills up by itself then.
+    void setRefill(size_t frames) { refill.store(frames,std::memory_order_relaxed); }
+    // Silence played because the queue was dry, the start not counted.
+    uint64_t missingFrames() const { return missing.load(std::memory_order_relaxed); }
     uint64_t trimmedFrames() const { return trimmed.load(std::memory_order_relaxed); }
     uint64_t rebufferEvents() const { return rebuffered.load(std::memory_order_relaxed); }
     bool renderedSilence() const { return silent; }
@@ -52,7 +61,7 @@ public:
     size_t pop(float **planes,size_t count) {
         silent=true;
         auto version=clearVersion.load(std::memory_order_acquire);
-        if(version!=seenClear) { seenClear=version; windowMin=SIZE_MAX; windowFrames=0; waiting=primingEnabled; fadeInRemaining=fadeFrames; crossfadeRemaining=0; }
+        if(version!=seenClear) { seenClear=version; windowMin=SIZE_MAX; windowFrames=0; waiting=primingEnabled; refilling=false; fadeInRemaining=fadeFrames; crossfadeRemaining=0; }
         auto r=read.load(std::memory_order_relaxed),w=write.load(std::memory_order_acquire);
         r=std::max(r,discard.load(std::memory_order_acquire));
         // O produtor pode publicar clear depois do snapshot de write.
@@ -95,11 +104,15 @@ public:
                 crossfade[f*channels+c]=f<w-oldRead?float(data[((oldRead+f)%capacity)*channels+c])/32768.f:last[c];
 
         }
-        bool prefill=primingEnabled&&waiting&&w-r<limit;
+        const auto again=refill.load(std::memory_order_relaxed);
+        const auto enough=refilling&&again?std::max(count,std::min(limit,again)):limit;
+        bool prefill=primingEnabled&&waiting&&w-r<enough;
         if(waiting&&!prefill) fadeInRemaining=fadeFrames;
         size_t n=prefill?0:std::min(count,size_t(w-r));
-        if(!prefill) waiting=false;
         const bool dry=!prefill&&n<count;
+        if(primingEnabled&&(dry||(prefill&&refilling)))
+            missing.fetch_add(count-n,std::memory_order_relaxed);
+        if(!prefill) waiting=refilling=false;
         size_t fadeOut=std::min(fadeFrames,n);
         for(size_t c=0;c<channels;++c) {
             for(size_t f=0;f<n;++f) {
@@ -130,7 +143,7 @@ public:
         fadeInRemaining=fadeInRemaining>n?fadeInRemaining-n:0;
         crossfadeRemaining=crossfadeRemaining>n?crossfadeRemaining-n:0;
         if(primingEnabled&&dry) {
-            waiting=true; fadeInRemaining=fadeFrames; crossfadeRemaining=0;
+            waiting=refilling=true; fadeInRemaining=fadeFrames; crossfadeRemaining=0;
             starvation.fetch_add(1,std::memory_order_relaxed);
             rebuffered.fetch_add(1,std::memory_order_relaxed);
         }

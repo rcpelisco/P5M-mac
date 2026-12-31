@@ -215,6 +215,11 @@ typedef struct chiaki_takion_t
 	uint64_t ext_rx_count;
 	uint64_t ext_rx_abs_sum_us;
 	uint32_t ext_rx_abs_max_us;
+	int64_t ext_rx_offset_us; // arrival minus send time, counted from the first packet
+	int64_t ext_rx_best_us; // smallest offset in this window
+	int64_t ext_rx_best_before_us; // and in the one before
+	int64_t ext_rx_late_max_us;
+	bool ext_rx_stopped; // the console's clock no longer moves
 } ChiakiTakion;
 
 #define CHIAKI_TAKION_EXT_HEADER_SIZE 8

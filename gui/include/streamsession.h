@@ -369,6 +369,9 @@ class StreamSession : public QObject
 		unsigned audio_window_frames = 0;
 		unsigned audio_window_dry = 0;
 		p5m::audio::Reserve audio_reserve;
+		p5m::audio::Lateness audio_lateness;
+		double audio_due_ms = 0;
+		double audio_window_late_ms = 0;
 		unsigned audio_pcm_peak = 0;
 		uint64_t audio_full_scale_samples = 0, audio_measured_samples = 0;
 		QString learn_key;

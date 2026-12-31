@@ -3,6 +3,7 @@
 #include <cassert>
 #include <cmath>
 #include <thread>
+#include <algorithm>
 #include <array>
 
 int main() {
@@ -53,6 +54,41 @@ int main() {
         // Long over: the next hiccup is an ordinary one again.
         now+=600*s; rough.dropout(now);
         assert(rough.raised(79,95,now)==80);
+    }
+
+    {
+        // Lateness against the most punctual packet, not the one before.
+        p5m::audio::Lateness lateness;
+        const auto late=[&](double due,double by) { return lateness.late(5000+due+by,due); };
+        for(int i=0;i<100;++i) assert(late(i*10,4)==0);
+        for(int i=0;i<=130;++i) assert(late(1000+i*10,4+i)==i); // 1 ms more each time
+        assert(late(2310,1)==0&&late(2320,4)==3);
+        // A delay that stays becomes the normal one after two windows.
+        double by=0; for(int i=233;i<2600;++i) by=late(i*10,54);
+        assert(by==0);
+    }
+    {
+        // Every packet 130 ms late for a while, then all caught up: the gaps
+        // stay small, a 120 ms queue is 10 ms short.
+        const auto silence=[](size_t refill,uint64_t *dry) {
+            constexpr int block=256;
+            MacAudioRing r; r.enablePriming(true); r.reset(24000,1); r.setTarget(120*48);
+            r.setTrimSlack(960); r.setFadeFrames(48); r.setRefill(refill);
+            std::array<int16_t,480> packet; packet.fill(9000);
+            float out[block],*plane[]={out}; double sent=0,before=0;
+            for(double now=0;now<9000;now+=block/48.0)
+                for(;;) {
+                    const double by=sent<5000||sent>5700?0:std::min(130.0,(sent-5000)*130/300);
+                    const double arrives=std::max(before,sent+by);
+                    if(arrives>now) { r.pop(plane,block); break; }
+                    assert(r.push(packet.data(),480)); before=arrives; sent+=10;
+                }
+            *dry=r.underruns(); return r.missingFrames()/48.0;
+        };
+        uint64_t whole_dry=0,short_dry=0;
+        const double whole=silence(0,&whole_dry),shorter=silence(60*48,&short_dry);
+        assert(whole_dry==1&&short_dry==1);
+        assert(whole>120&&shorter<80&&shorter>10);
     }
 
     MacAudioRing ring;

@@ -6,6 +6,32 @@
 
 namespace p5m::audio {
 
+// How late a packet comes, compared with the most punctual one of the last
+// 10 to 20 s. The gap to the previous packet does not show it: when all of them
+// come 130 ms late, the gaps stay at 10 ms and the queue still runs dry.
+class Lateness
+{
+public:
+    // `due` is when the packet should have come, on any clock of its own.
+    double late(double now_ms, double due_ms)
+    {
+        const double offset = now_ms - due_ms;
+        if(!started || now_ms - since >= 10'000.0)
+        {
+            before = started ? best : offset;
+            best = offset;
+            since = now_ms;
+            started = true;
+        }
+        best = std::min(best, offset);
+        return offset - std::min(best, before);
+    }
+
+private:
+    bool started = false;
+    double best = 0, before = 0, since = 0;
+};
+
 // How much sound waits before it is played, so that late packets are not
 // heard. Every millisecond of it is delay, so it follows the network: up when
 // the queue runs dry, back down when the packets have come in evenly.
